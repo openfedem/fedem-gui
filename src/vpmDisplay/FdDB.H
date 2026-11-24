@@ -49,7 +49,7 @@ namespace FdDB
 
   void updateMode();
   void updateState(int newState);
-  void cancel();
+  void cancel(bool doUnselect = true);
 
   // Methods for communication with GUI
 

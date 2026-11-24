@@ -119,7 +119,7 @@ void FuiModes::notifyCreatePointChange()
 }
 
 
-void FuiModes::cancel()
+void FuiModes::cancel(bool done)
 {
   switch (mode)
     {
@@ -159,7 +159,7 @@ void FuiModes::cancel()
     }
 
 #ifdef USE_INVENTOR
-  FdDB::cancel();
+  FdDB::cancel(!done);
 #endif
   Fui::cancel();
   FapUAModeller::cancel();
@@ -231,7 +231,7 @@ void FuiModes::done()
       switch (state) {
       case 0:
         if (!createPositionIsChangedByGUI) {
-          FuiModes::cancel();
+          FuiModes::cancel(true);
           break;
         }
       case 1:
@@ -254,7 +254,7 @@ void FuiModes::done()
         if (createPositionIsChangedByGUI)
           FuiModes::setState(2);
         else
-          FuiModes::cancel();
+          FuiModes::cancel(true);
         break;
       case 1:
         FuiModes::setState(2);
@@ -277,7 +277,7 @@ void FuiModes::done()
         if (createPositionIsChangedByGUI)
           FuiModes::setState(3);
         else
-          FuiModes::cancel();
+          FuiModes::cancel(true);
         break;
       case 1: // Triad picked
         FuiModes::setState(3);
@@ -309,7 +309,7 @@ void FuiModes::done()
         if (createPositionIsChangedByGUI)
           FuiModes::setState(4);
         else
-          FuiModes::cancel();
+          FuiModes::cancel(true);
         break;
       case 1: // Triad picked
         FuiModes::setState(4);
@@ -338,7 +338,7 @@ void FuiModes::done()
         if (createPositionIsChangedByGUI)
           FuiModes::setState(2);
         else
-          FuiModes::cancel();
+          FuiModes::cancel(true);
         break;
       case 1:
         FuiModes::setState(2);
@@ -373,7 +373,7 @@ void FuiModes::done()
         FuiModes::setState(0); // For continous creating
       }
       else if (state != 2)
-        FuiModes::cancel();
+        FuiModes::cancel(state == 0);
       break;
 
     case CREATE_SENSOR_MODE:
@@ -389,7 +389,7 @@ void FuiModes::done()
         FuiModes::setState(0); // For continous creating
       }
       else
-        FuiModes::cancel();
+        FuiModes::cancel(state == 0);
       break;
 
     case MAKEANGLESENSOR_MODE:
@@ -405,7 +405,7 @@ void FuiModes::done()
         FuiModes::setState(0); // For continous creating
       }
       else
-        FuiModes::cancel();
+        FuiModes::cancel(state == 0);
       break;
 
     case PICKLOADFROMPOINT_MODE:
@@ -420,6 +420,15 @@ void FuiModes::done()
     case MAKESTICKER_MODE:
     case MAKESIMPLESENSOR_MODE:
     case MAKETIRE_MODE:
+      if (state == 1)
+      {
+        FuiModes::setState(2);
+        FuiModes::setState(0); // For continous creating
+      }
+      else
+        FuiModes::cancel(state == 0);
+      break;
+
     case ADDMASTERINLINJOINT_MODE:
       if (state == 1)
       {
