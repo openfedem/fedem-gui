@@ -9,9 +9,7 @@
 #define FAP_EVENT_MANAGER_H
 
 #include "FFaLib/FFaDynCalls/FFaSwitchBoard.H"
-#include "FFaLib/FFaPatterns/FFaInitialisation.H"
 #include <vector>
-#include <list>
 
 class FFaViewItem;
 class FFaListViewItem;
@@ -21,154 +19,94 @@ class FmAnimation;
 class FmGraph;
 
 
-class FapEventManager
+namespace FapEventManager
 {
-public:
-
-  // Signals
-  enum {PERMSELECTIONCHANGED,
-        TMPSELECTIONCHANGED,
-        PERMSELECTIONSTACKCHANGED,
-        ACTIVEWINDOWCHANGED,
-        ACTIVE_ANIMATION_CHANGED};
-
-  static FFaSwitchBoardConnector* getSignalConnector() { return &signalConnector; }
-
-  // Selection stacking
-  // Pushing and poping of selections gives always a selection changed signal
-  // with the new selection but with empty selected/unselected since last
-  static void pushPermSelection();
-  static void popPermSelection();
-  static bool isInSelectionStack(FFaViewItem* item); // below current level
-  static bool hasStackedSelections();
+  enum Signal {
+    PERMSELECTIONCHANGED,
+    TMPSELECTIONCHANGED,
+    PERMSELECTIONSTACKCHANGED,
+    ACTIVEWINDOWCHANGED,
+    ACTIVEANIMATIONCHANGED
+  };
 
   using FFaViewItems = std::vector<FFaViewItem*>;
 
-  // Selection
-  // An empty vector or a 0-pointer means "mechanism" in all perm select/unselect methods
+  // Selection stacking.
+  // Pushing and poping of selections always gives a selection-changed signal
+  // with the new selection, but with empty selected/unselected since the last.
+  void pushPermSelection();
+  void popPermSelection();
+  bool hasStackedSelections();
+
+  // Selection.
   // Cannot guarantee that permSelection will get same order as total.
-  // If that is important use permSelect(..)
-  static void permTotalSelect(const FFaViewItems& total);
-  static void permTotalSelect(FFaViewItem* total);
+  // If that is important use the permSelect() method.
+  void permTotalSelect(const FFaViewItems& total);
+  inline void permTotalSelect(FFaViewItem* total)
+  { permTotalSelect(FFaViewItems(1,total)); }
 
-  // Select is appended to permSelection, if it's not already selected
-  static void permSelect(const FFaViewItems& select);
-  static void permSelect(FFaViewItem* select);
+  // Object is appended to permSelection, if it's not already selected
+  void permSelect(FFaViewItem* item, int index = -1, bool replace = true);
+  inline void permSelectInsert(FFaViewItem* item, int index)
+  { permSelect(item, index, false); }
+  // Object is appended to permSelection, whatsoever
+  inline void permAddSelect(FFaViewItem* item)
+  { permSelect(item,-2); }
 
-  // Select is appended to permSelection, whatsoever
-  static void permAddSelect(const FFaViewItems& select);
-  static void permAddSelect(FFaViewItem* select);
+  void permUnselect(FFaViewItem* item);
+  void permUnselect(int index);
+  void permUnselectLast(); // most meaningful when used in comp with permSelect
+  void permUnselectAll();
 
-  static void permSelect(FFaViewItem* object, int index, bool replace = true);
-  static void permSelectInsert(FFaViewItem* object, int index);
+  void tmpSelect(FFaViewItem* item);
 
-  static void permUnselectAll() { permTotalSelect(NULL); }
-  static void permUnselect(const FFaViewItems& unselect);
-  static void permUnselect(FFaViewItem* unselect);
-  static void permUnselect(int index);
-  static void permUnselectLast(); // most meaningful when used in comp with permSelect
+  void getSelection(FFaViewItems& permSelection, FFaViewItem*& tmpSelection);
+  void getLVSelection(std::vector<FFaListViewItem*>& permSelection,
+                      FFaListViewItem*& tmpSelection);
+  void getMMBSelection(std::vector<FmModelMemberBase*>& permSelection,
+                       FmModelMemberBase*& tmpSelection);
 
-  static void tmpSelect(FFaViewItem* tmp);
+  FFaViewItems getPermSelection();
+  std::vector<FFaListViewItem*> getPermLVSelection();
+  std::vector<FmModelMemberBase*> getPermMMBSelection();
 
-  static void getSelection(FFaViewItems& permSelection,
-			   FFaViewItem*& tmpSelection);
-  static void getLVSelection(std::vector<FFaListViewItem*>& permSelection,
-			     FFaListViewItem*& tmpSelection);
-  static void getMMBSelection(std::vector<FmModelMemberBase*>& permSelection,
-			      FmModelMemberBase*& tmpSelection);
+  FFaViewItem* getLastPermSelectedObject();
+  FFaViewItem* getPermSelectedObject(int index);
+  FFaViewItem* getFirstPermSelectedObject();
 
-  static FFaViewItems getPermSelection();
-  static std::vector<FFaListViewItem*> getPermLVSelection();
-  static std::vector<FmModelMemberBase*> getPermMMBSelection();
+  int getNumPermSelected();
 
-  static FFaViewItem* getLastPermSelectedObject();
-  static FFaViewItem* getPermSelectedObject(int index);
-  static FFaViewItem* getFirstPermSelectedObject();
+  FFaViewItem* getTmpSelection();
+  FFaListViewItem* getTmpLVSelection();
+  FmModelMemberBase* getTmpMMBSelection();
 
-  static int getNumPermSelected() { return permSelectedItems->back().size(); }
+  bool isPermSelected(FFaViewItem* item);
+  bool isTmpSelected(FFaViewItem* item);
+  bool isObjectOfTypeSelected(int typeID);
 
-  static FFaViewItem* getTmpSelection();
-  static FFaListViewItem* getTmpLVSelection();
-  static FmModelMemberBase* getTmpMMBSelection();
+  bool hasPermSelection();
+  bool hasTmpSelection();
 
-  static bool isPermSelected(FFaViewItem* item);
-  static bool isTmpSelected(FFaViewItem* item);
-  static bool isObjectOfTypeSelected(int typeID);
-  static bool isOnlyObjectsOfTypeSelected(int typeID);
+  void setActiveWindow(FFuMDIWindow* active);
+  FFuMDIWindow* getActiveWindow();
 
-  static bool hasPermSelection() { return !FapEventManager::permSelectedItems->empty(); }
-  static bool hasTmpSelection() { return FapEventManager::tmpSelectedItem != NULL; }
+  void setLoadingGraph(FmGraph* graph);
+  FmGraph* getLoadingGraph();
 
-  // views
-  static void setActiveWindow(FFuMDIWindow* active);
-  static FFuMDIWindow* getActiveWindow() { return FapEventManager::activeWindow; }
-  bool isActiveWindow(FFuMDIWindow* view) { return view == FapEventManager::activeWindow; }
+  void setActiveAnimation(FmAnimation* animation);
+  FmAnimation* getActiveAnimation();
 
-  // fm pointers
-  static void setLoadingGraph(FmGraph* graph);
-  static FmGraph* getLoadingGraph() { return FapEventManager::loadingGraph; }
-
-  static void setActiveAnimation(FmAnimation* animation);
-  static FmAnimation* getActiveAnimation() { return FapEventManager::activeAnimation; }
-
-private:
-  // signals
-  static void sendPermSelectionChanged(const FFaViewItems& permSelected,
-				       const FFaViewItems& permSelectedSinceLast,
-				       const FFaViewItems& permUnselectedSinceLast);
-  static void sendTmpSelectionChanged(FFaViewItem* tmpSelected, FFaViewItem* tmpUnselected,
-				      const FFaViewItems& permSelected);
-
-  static void sendPermSelectionStackChanged(bool pushed);//pushed = false -> popped
-
-  static void sendActiveWindowChanged(FFuMDIWindow* newActive, FFuMDIWindow* prevActive);
-
-  // Selection
-  static void addPermSelectedItems(const FFaViewItems& add, FFaViewItems& added);
-  static void removePermSelectedItems(const FFaViewItems& remove, FFaViewItems& removed);
-  // slots from db
-  static void onModelMemberDisconnected(FmModelMemberBase* item);
-
-  // misc
-  static void filterNull(const FFaViewItems& in, FFaViewItems& out);
-  static void filterLVI(const FFaViewItems& in, std::vector<FFaListViewItem*>& out);
-  static void filterMMB(const FFaViewItems& in, std::vector<FmModelMemberBase*>& out);
-
-  static void init();
-  static void highlightCurrentLayer(bool highlight);
-  static void highlightRendered(FFaViewItem* item, bool onOff);
-
-  // selection
-  static std::list<FFaViewItems>* permSelectedItems; // behaves as a stack
-  static FFaViewItem*             tmpSelectedItem;
-
-  // views
-  static FFuMDIWindow* activeWindow;
-
-  // fm pointers
-  static FmGraph* loadingGraph;
-  static FmAnimation* activeAnimation;
-
-  static bool isDisconnectingItems;
-
-  // Signal
-  static FFaSwitchBoardConnector signalConnector;
-
-  // Initializer
-  friend class FFaInitialisation<FapEventManager>;
-};
-
-static FFaInitialisation<FapEventManager> FapEventManager_Init;
+  FFaSwitchBoardConnector* getSignalConnector();
+}
 
 
-////////////////////////////////////////////////////////////////////////
-//
+////////////////////////////////////////////////////////////////////////////////
 // Template based signal receivers
 
 template <class T>
 class FapPermSelChangedReceiver : public FFaSwitchBoardConnector
 {
-  using FFaViewItems = std::vector<FFaViewItem*>;
+  using FFaViewItems = FapEventManager::FFaViewItems;
 
 public:
   FapPermSelChangedReceiver(T* owner) : FFaSwitchBoardConnector(owner->getTypeIDName()), myOwner(owner)
@@ -267,7 +205,7 @@ public:
   FapActiveAnimationChangedReceiver(T* owner) : FFaSwitchBoardConnector(owner->getTypeIDName()), myOwner(owner)
   {
     FFaSwitchBoard::connect(FapEventManager::getSignalConnector(),
-                            FapEventManager::ACTIVE_ANIMATION_CHANGED,
+                            FapEventManager::ACTIVEANIMATIONCHANGED,
                             new FFaSlot2<FapActiveAnimationChangedReceiver<T>,FmAnimation*,FmAnimation*>
                             (this,&FapActiveAnimationChangedReceiver<T>::onChanged));
   }
