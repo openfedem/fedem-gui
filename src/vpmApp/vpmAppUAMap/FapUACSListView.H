@@ -22,8 +22,6 @@ class FapUACSListView : virtual public FapUAItemsListView
     PropertyItem(const std::string& name = "", int id = -1, size_t n = 0);
     //! \brief Copy constructor.
     PropertyItem(const PropertyItem& prp) : FFaListViewItem() { *this = prp; }
-    //! \brief Empty destructor.
-    virtual ~PropertyItem() {}
 
     //! \brief Assignment operator.
     PropertyItem& operator=(const PropertyItem& prp)
@@ -66,8 +64,7 @@ class FapUACSListView : virtual public FapUAItemsListView
   };
 
 public:
-  FapUACSListView(FuiItemsListView* ui) : FapUAItemsListView(ui) { hasApplIndependentSelection = true;  }
-  virtual ~FapUACSListView() {}
+  FapUACSListView(FuiItemsListView* ui) : FapUAItemsListView(ui) { hasApplIndependentSelection = true; }
 
   virtual bool singleSelectionMode() const;
 
@@ -83,8 +80,8 @@ protected:
   virtual std::string getItemText(FFaListViewItem* item);
 
 private:
-  typedef std::vector<PropertyItem>         PropertyVec;
-  typedef std::map<std::string,PropertyVec> PropertyMap;
+  using PropertyVec = std::vector<PropertyItem>;
+  using PropertyMap = std::map<std::string,PropertyVec>;
 
   PropertyMap myDataBase;
 };
