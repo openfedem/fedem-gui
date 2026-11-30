@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "vpmUI/vpmUIComponents/FuiItemsListView.H"
+#include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
 #include "FFuLib/FFuListViewItem.H"
 #include "FFuLib/FFuPopUpMenu.H"
 
@@ -215,14 +216,14 @@ bool FuiItemsListView::isItemSelected(int item)
 void FuiItemsListView::setUICommands(const FFuaUICommands* commands)
 {
   this->popUpMenu->deleteItems();
-  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->popUpMenu)
+  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->get())
     this->popUpMenu->insertCmdItem(cmd);
 }
 //----------------------------------------------------------------------------
 
 void FuiItemsListView::updateUICommandsSensitivity(const FFuaUICommands* commands)
 {
-  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->popUpMenu)
+  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->get())
     if (cmd)
       this->popUpMenu->updateCmdItem(cmd,true);
 }
@@ -230,7 +231,7 @@ void FuiItemsListView::updateUICommandsSensitivity(const FFuaUICommands* command
 
 void FuiItemsListView::updateUICommandsToggle(const FFuaUICommands* commands)
 {
-  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->popUpMenu)
+  for (FFuaCmdItem* cmd : static_cast<const FuaItemsLVCommands*>(commands)->get())
     if (cmd)
       this->popUpMenu->updateCmdItem(cmd,false);
 }
@@ -265,4 +266,19 @@ void FuiItemsListView::listItemToggledEvent(FFuListViewItem* item, int toggle)
 void FuiItemsListView::rightMousePressed(FFuListViewItem*)
 {
   this->updateUICommands();
+}
+//----------------------------------------------------------------------------
+
+void FuaItemsLVCommands::addHeader(FFuaCmdHeaderItem* head)
+{
+  if (head)
+    menuItems.push_back(head);
+}
+
+void FuaItemsLVCommands::add(const char* cmdId)
+{
+  if (cmdId)
+    menuItems.push_back(FFuaCmdItem::getCmdItem(cmdId));
+  else
+    menuItems.push_back(NULL); // separator
 }

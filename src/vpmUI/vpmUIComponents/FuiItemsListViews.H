@@ -13,10 +13,6 @@
 
 class FuiSimModelListView : virtual public FuiItemsListView
 {
-public:
-  FuiSimModelListView() {}
-  virtual ~FuiSimModelListView() {}
-
 protected:
   void initWidgets();
 };
@@ -24,10 +20,6 @@ protected:
 
 class FuiResultListView : virtual public FuiItemsListView
 {
-public:
-  FuiResultListView() {}
-  virtual ~FuiResultListView() {}
-
 protected:
   void initWidgets();
 };
@@ -35,10 +27,6 @@ protected:
 
 class FuiRDBListView : virtual public FuiItemsListView
 {
-public:
-  FuiRDBListView() {}
-  virtual ~FuiRDBListView() {}
-
 protected:
   void initWidgets();
 };
@@ -46,10 +34,6 @@ protected:
 
 class FuiSimModelRDBListView : virtual public FuiItemsListView
 {
-public:
-  FuiSimModelRDBListView() {}
-  virtual ~FuiSimModelRDBListView() {}
-
 protected:
   void initWidgets();
 };
@@ -57,10 +41,6 @@ protected:
 
 class FuiCrossSectionListView : virtual public FuiItemsListView
 {
-public:
-  FuiCrossSectionListView() {}
-  virtual ~FuiCrossSectionListView() {}
-
 protected:
   void initWidgets();
 };
@@ -68,10 +48,6 @@ protected:
 
 class FuiMaterialListView : virtual public FuiItemsListView
 {
-public:
-  FuiMaterialListView() {}
-  virtual ~FuiMaterialListView() {}
-
 protected:
   void initWidgets();
 };

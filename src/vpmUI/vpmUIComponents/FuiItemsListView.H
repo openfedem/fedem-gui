@@ -17,6 +17,7 @@
 #include <string>
 
 class FFuaCmdItem;
+class FFuaCmdHeaderItem;
 
 
 class FuiItemsListView : virtual public FFuListView,
@@ -25,9 +26,6 @@ class FuiItemsListView : virtual public FFuListView,
                          public FFuUACommandHandler
 {
 public:
-  FuiItemsListView() {}
-  virtual ~FuiItemsListView() {}
-
   // These callbacks are set by FapUAItemsListView
   void setTmpSelectItemCB(const FFaDynCB1<int>& cb) { tmpSelectItemCB = cb; }
   void setExpandItemCB(const FFaDynCB2<int,bool>& cb) { expandItemCB = cb; }
@@ -114,17 +112,16 @@ protected:
   FFaDynCB2<int,int&> droppedCB;
 };
 
-/////////////////////////////////////////////////////////////////////////////
 
 class FuaItemsLVCommands : public FFuaUICommands
 {
 public:
-  FuaItemsLVCommands() {}
-  virtual ~FuaItemsLVCommands() {}
+  void addHeader(FFuaCmdHeaderItem* head);
+  void add(const char* cmdId);
+  const std::vector<FFuaCmdItem*>& get() const { return menuItems; }
 
-public:
-  std::vector<FFuaCmdItem*> popUpMenu;
+private:
+  std::vector<FFuaCmdItem*> menuItems;
 };
-/////////////////////////////////////////////////////////////////////////////
 
 #endif

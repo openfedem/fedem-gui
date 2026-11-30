@@ -121,7 +121,9 @@ public:
   explicit FFuaCmdHeaderItem(const std::string&) = delete;
   FFuaCmdHeaderItem() { this->initVars(); }
 
-  void push_back(FFuaCmdItem* child) { myChildren.push_back(child); }
+  void add(const char* cmdId) { myChildren.push_back(getCmdItem(cmdId)); }
+  void add(FFuaCmdItem* child) { myChildren.push_back(child); }
+  void addSeparator() { myChildren.push_back(NULL); }
   void clear() { myChildren.clear(); }
 
   const std::vector<FFuaCmdItem*>& getChildren() const { return myChildren; }
