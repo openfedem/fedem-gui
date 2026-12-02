@@ -7,6 +7,7 @@
 
 #include <QHeaderView>
 #include <QMouseEvent>
+#include <QTreeWidgetItemIterator>
 
 #include "FFuLib/FFuQtComponents/FFuQtListViewItem.H"
 #include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
@@ -122,13 +123,6 @@ void FFuQtListView::setHeaderOff(bool Off)
 }
 //----------------------------------------------------------------------------
 
-void FFuQtListView::clearList()
-{
-  this->clear();
-  this->lviMap.clear();
-}
-//----------------------------------------------------------------------------
-
 void FFuQtListView::setListColumns(const std::vector<const char*>& labels)
 {
   QStringList qLabels;
@@ -211,24 +205,51 @@ void FFuQtListView::ensureListItemVisible(FFuListViewItem* item, bool notify)
 }
 //----------------------------------------------------------------------------
 
+FFuListViewItems FFuQtListView::getSelectedListItems() const
+{
+  FFuListViewItems items;
+  QList<QTreeWidgetItem*> selected = this->selectedItems();
+  if (selected.isEmpty()) return items;
+
+  items.reserve(selected.size());
+  for (QTreeWidgetItem* item : selected)
+    items.push_back(dynamic_cast<FFuQtListViewItem*>(item));
+
+  return items;
+}
+//----------------------------------------------------------------------------
+
 FFuListViewItem* FFuQtListView::getSelectedListItemSglMode() const
 {
   QList<QTreeWidgetItem*> selected = this->selectedItems();
   if (selected.isEmpty()) return NULL;
 
-  return dynamic_cast<FFuListViewItem*>(selected.front());
+  return dynamic_cast<FFuQtListViewItem*>(selected.front());
+}
+//----------------------------------------------------------------------------
+
+FFuListViewItem* FFuQtListView::getListItem(int itemId) const
+{
+  if (itemId < 0) return NULL;
+
+  for (QTreeWidgetItemIterator it(const_cast<FFuQtListView*>(this)); *it; ++it)
+    if (FFuListViewItem* item = dynamic_cast<FFuQtListViewItem*>(*it); item)
+      if (item->getItemId() == itemId)
+        return item;
+
+  return NULL;
 }
 //----------------------------------------------------------------------------
 
 FFuListViewItem* FFuQtListView::getCurrentListItem() const
 {
-  return dynamic_cast<FFuListViewItem*>(this->currentItem());
+  return dynamic_cast<FFuQtListViewItem*>(this->currentItem());
 }
 //----------------------------------------------------------------------------
 
 FFuListViewItem* FFuQtListView::getFirstChildItem() const
 {
-  return dynamic_cast<FFuListViewItem*>(this->topLevelItem(0));
+  return dynamic_cast<FFuQtListViewItem*>(this->topLevelItem(0));
 }
 //----------------------------------------------------------------------------
 
@@ -250,16 +271,12 @@ FFuListViewItem* FFuQtListView::createListItem(const char* label,
                                                FFuListViewItem* parent,
                                                FFuListViewItem* after)
 {
-  FFuQtListViewItem* lvi;
-  if (!parent)
-    lvi = new FFuQtListViewItem(this,
-                                static_cast<FFuQtListViewItem*>(after), label);
+  if (parent)
+    return new FFuQtListViewItem(static_cast<FFuQtListViewItem*>(parent),
+                                 static_cast<FFuQtListViewItem*>(after), label);
   else
-    lvi = new FFuQtListViewItem(static_cast<FFuQtListViewItem*>(parent),
-                                static_cast<FFuQtListViewItem*>(after), label);
-
-  this->lviMap[lvi->getItemId()] = lvi;
-  return lvi;
+    return new FFuQtListViewItem(this,
+                                 static_cast<FFuQtListViewItem*>(after), label);
 }
 //----------------------------------------------------------------------------
 
@@ -357,7 +374,7 @@ void FFuQtListView::setFonts (FFuaFontSet aFontSet)
 
 void FFuQtListView::mousePressEvent(QMouseEvent* e)
 {
-  FFuListViewItem* item = dynamic_cast<FFuListViewItem*>(this->itemAt(e->pos()));
+  FFuListViewItem* item = dynamic_cast<FFuQtListViewItem*>(this->itemAt(e->pos()));
   if (e->button() & Qt::LeftButton)
   {
     if (item && item->isItemToggleAble()) // Manual toggling

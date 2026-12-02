@@ -31,9 +31,8 @@ class FFuQtListView : public QTreeWidget, virtual public FFuListView,
 public:
   FFuQtListView(QWidget* parent = NULL, int nColumns = 0,
                 const char* name = "FFuQtListView");
-  virtual ~FFuQtListView() {}
 
-protected slots:
+private slots:
   void fwdSelectionChanged();
   void fwdExpanded(QTreeWidgetItem* item);
   void fwdCollapsed(QTreeWidgetItem* item);
@@ -48,7 +47,7 @@ public:
   virtual void setAllListColumnsShowSelection(bool enable);
   virtual void setHeaderOff(bool Off);
 
-  virtual void clearList();
+  virtual void clearList() { this->clear(); }
 
   virtual void setListColumns(const std::vector<const char*>& labels);
   virtual void setListColumnWidth(int column, int width);
@@ -64,9 +63,11 @@ public:
 
   virtual const char* getName() const;
 
+  virtual FFuListViewItems getSelectedListItems() const;
   virtual FFuListViewItem* getSelectedListItemSglMode() const;
   virtual FFuListViewItem* getCurrentListItem() const;
   virtual FFuListViewItem* getFirstChildItem() const;
+  virtual FFuListViewItem* getListItem(int itemId) const;
 
   virtual FFuListViewItem* createListItem(const char* label,
                                           FFuListViewItem* parent,
