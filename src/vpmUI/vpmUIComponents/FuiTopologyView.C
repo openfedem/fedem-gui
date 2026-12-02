@@ -21,22 +21,15 @@ void FuiTopologyView::initWidgets()
   myView->setHeaderOff(true);
 
   myView->setPermSelectionChangedCB(FFaDynCB0M(FuiTopologyView,this,
-                                               onMyViewSelectionChanged));
+                                               onViewSelectionChanged));
   myView->setLeftMouseBReleaseCB(FFaDynCB0M(FuiTopologyView,this,
-                                            onMyViewMouseReleased));
+                                            onViewMouseReleased));
   myView->setReturnPressedCB(FFaDynCB1M(FuiTopologyView,this,
-                                        onMyViewActivated,
-                                        FFuListViewItem*));
+                                        onViewActivated,FFuListViewItem*));
   myView->setDoubleClickedCB(FFaDynCB1M(FuiTopologyView,this,
-                                        onMyViewActivated,
-                                        FFuListViewItem*));
+                                        onViewActivated,FFuListViewItem*));
   myView->setRightMouseBPressCB(FFaDynCB1M(FuiTopologyView,this,
-                                           onMyViewRMBPressed,
-                                           FFuListViewItem*));
-  myView->setMenuItemSelectedCB(FFaDynCB2M(FuiTopologyView,this,
-                                           onMyViewPopUpSelected,
-                                           const std::vector<FFuListViewItem*>&,
-                                           FFuaCmdItem*));
+                                           onViewRBPressed,FFuListViewItem*));
 }
 
 
@@ -87,13 +80,8 @@ void FuiTopologyView::setBuildPopUpCB(const FFaDynCB2<int,FFuCmdItems&>& aDynCB)
   myBuildPopUpCB = aDynCB;
 }
 
-void FuiTopologyView::setPopUpSelectedCB(const FFaDynCB2<const std::vector<int>&,FFuaCmdItem*>& aDynCB)
-{
-  myPopUpSelectedCB = aDynCB;
-}
 
-
-void FuiTopologyView::onMyViewSelectionChanged()
+void FuiTopologyView::onViewSelectionChanged()
 {
   std::vector<FFuListViewItem*> items = myView->getSelectedListItems();
   if (!items.empty()) {
@@ -112,7 +100,7 @@ void FuiTopologyView::onMyViewSelectionChanged()
 }
 
 
-void FuiTopologyView::onMyViewMouseReleased()
+void FuiTopologyView::onViewMouseReleased()
 {
   if (IAmAutoUnHighlighting) {
     std::vector<FFuListViewItem*> selection = myView->getSelectedListItems();
@@ -121,14 +109,15 @@ void FuiTopologyView::onMyViewMouseReleased()
   }
 }
 
-void FuiTopologyView::onMyViewActivated(FFuListViewItem* item)
+
+void FuiTopologyView::onViewActivated(FFuListViewItem* item)
 {
   if (item)
     myActivatedCB.invoke(item->getItemId());
 }
 
 
-void FuiTopologyView::onMyViewRMBPressed(FFuListViewItem* item)
+void FuiTopologyView::onViewRBPressed(FFuListViewItem* item)
 {
   FFuCmdItems commands;
   if (item)
@@ -138,16 +127,4 @@ void FuiTopologyView::onMyViewRMBPressed(FFuListViewItem* item)
   menu->deleteItems();
   for (FFuaCmdItem* cmd : commands)
     menu->insertCmdItem(cmd);
-}
-
-
-void FuiTopologyView::onMyViewPopUpSelected(const std::vector<FFuListViewItem*>& selection,
-                                            FFuaCmdItem* command)
-{
-  std::vector<int> selectedIDs;
-  selectedIDs.reserve(selection.size());
-  for (FFuListViewItem* item : selection)
-    selectedIDs.push_back(item->getItemId());
-
-  myPopUpSelectedCB.invoke(selectedIDs,command);
 }
