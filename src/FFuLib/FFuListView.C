@@ -181,14 +181,6 @@ void FFuListView::onTmpSelectionChanged(FFuListViewItem* listItem)
 }
 //----------------------------------------------------------------------------
 
-void FFuListView::onMenuItemSelected(const FFuListViewItems& listItems,
-				     FFuaCmdItem* menuItem)
-{
-  this->menuItemSelectedEvent(listItems,menuItem);
-  this->menuItemSelectedCB.invoke(listItems,menuItem);
-}
-//----------------------------------------------------------------------------
-
 void FFuListView::onListItemOpened(FFuListViewItem* listItem,bool open)
 {
   this->listItemOpenedEvent(listItem,open);
@@ -212,8 +204,6 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
       this->rightMousePressed(rMBItem);
       if (!this->popUpMenu->isMenuEmpty())
 	id = this->popUpMenu->executeAtCursorPos();
-      if (id && !this->menuItemSelectedCB.empty())
-	this->onMenuItemSelected(this->arePresent(realSelected),id);
     }
     else
       this->tmpSelectListItem(rMBItem,false);
@@ -225,8 +215,6 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
     this->rightMousePressed(rMBItem);
     if (!this->popUpMenu->isMenuEmpty())
       id = this->popUpMenu->executeAtCursorPos();
-    if (id && !this->menuItemSelectedCB.empty())
-      this->onMenuItemSelected({},id);
   }
 }
 //----------------------------------------------------------------------------
@@ -240,8 +228,6 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
 
   this->onTmpSelectionChanged(item);
   this->permTotSelectListItems({item});
-  //TODO mark realSelected in the viewport
-
   this->tmpSelected = item;
 
   // Build menu :  
@@ -260,18 +246,5 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
   }
   else
     this->permTotSelectListItems(this->arePresent(realSelected));
-
-  if (id && !this->menuItemSelectedCB.empty())
-    this->onMenuItemSelected(this->arePresent({item}),id);
 }
 //----------------------------------------------------------------------------
-
-//NOTES
-
-//qtbug right buttom pressed: qt gives a selection if right m buttom is pressed 
-//at the same time as the cursor is moved
-
-//QListViewItem:setOpen is reimpl in order to notify expansions since qt 
-//doesnt have a signal for such an event. But one should be careful about what
-//one do on that event since qt might not be prepared to handle everything in
-//the state it is under during setOpen. 

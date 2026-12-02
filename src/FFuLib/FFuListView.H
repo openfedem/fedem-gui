@@ -54,8 +54,6 @@ public:
     {this->permSelectionChangedCB = aDynCB;}
   void setTmpSelectionChangedCB(const FFaDynCB1<FFuListViewItem*>& aDynCB)
     {this->tmpSelectionChangedCB = aDynCB;}
-  void setMenuItemSelectedCB(const FFaDynCB2<const FFuListViewItems&,FFuaCmdItem*>& aDynCB)
-    {this->menuItemSelectedCB = aDynCB;}
   void setItemExpandedCB(const FFaDynCB2<FFuListViewItem*,bool>& aDynCB)
     {this->itemExpandedCB = aDynCB;} 
   void setItemToggledCB(const FFaDynCB2<FFuListViewItem*,int>& aDynCB){
@@ -147,7 +145,6 @@ protected:
   //slots
   void onPermSelectionChanged();
   void onTmpSelectionChanged(FFuListViewItem* listItem);
-  void onMenuItemSelected(const FFuListViewItems& items, FFuaCmdItem* mItem);
   void onListItemOpened(FFuListViewItem* listItem, bool open);
 public:
   void onListItemToggled(FFuListViewItem* listItem, int toggle);
@@ -157,7 +154,6 @@ protected:
   //These can be reimpl in subclass
   virtual void permSelectionChangedEvent() {}
   virtual void tmpSelectionChangedEvent(FFuListViewItem*) {}
-  virtual void menuItemSelectedEvent(const FFuListViewItems&, FFuaCmdItem*) {}
   virtual void listItemOpenedEvent(FFuListViewItem*,bool) {}
   virtual void listItemToggledEvent(FFuListViewItem*,int) {}
   virtual void rightMousePressed(FFuListViewItem*) {}
@@ -188,8 +184,6 @@ protected:
   FFaDynCB0                   lMouseBReleaseCB;
   FFaDynCB1<FFuListViewItem*> rMouseBPressedCB;
   FFaDynCB1<int>              headerClickedCB;
-
-  FFaDynCB2<const FFuListViewItems&,FFuaCmdItem*> menuItemSelectedCB;
 };
 
 #endif
