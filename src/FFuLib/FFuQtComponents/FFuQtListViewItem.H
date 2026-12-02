@@ -23,7 +23,6 @@ public:
   FFuQtListViewItem(FFuQtListViewItem* parent,
                     FFuQtListViewItem* after,
                     const char* label);
-  virtual ~FFuQtListViewItem() {}
 
   virtual void        setItemText(int col, const char* text);
   virtual std::string getItemText(int col) const;

@@ -9,35 +9,10 @@
 #include "FFuLib/FFuListView.H"
 
 
-FFuListViewItem::FFuListViewItem()
+FFuListViewItem::FFuListViewItem() : toggle(UNTOGGLED), toggleAble(false)
 {
   static int itemCount = 0;
-
-  this->itemId = itemCount++;
-
-  this->toggle = UNTOGGLED;
-  this->toggleAble = false;
-}
-//----------------------------------------------------------------------------
-
-FFuListViewItem* FFuListViewItem::getPreviousSiblingItem() const
-{
-  FFuListViewItem* item = this->getParentItem();
-  if (item)
-    item = item->getFirstChildItem();
-  else
-    item = this->getListView()->getFirstChildItem();
-
-  FFuListViewItem* previous = NULL;
-  while (item)
-    if (item == this)
-      return previous;
-    else if (item->getNextSiblingItem()) {
-      previous = item;
-      item = item->getNextSiblingItem();
-    }
-
-  return NULL;
+  itemId = itemCount++;
 }
 //----------------------------------------------------------------------------
 
@@ -88,18 +63,15 @@ bool FFuListViewItem::isThirdLevel() const
 
 void FFuListViewItem::toggleItem(bool notify)
 {
-  switch (this->toggle) {
+  switch (toggle) {
   case UNTOGGLED:
-    this->setToggleValue(TOGGLED,notify);
+    this->setToggleValue(TOGGLED, notify);
     break;
   case TOGGLED:
-    if (this->toggleAble > 1)
-      this->setToggleValue(HALFTOGGLED,notify);
-    else
-      this->setToggleValue(UNTOGGLED,notify);
+    this->setToggleValue(toggleAble > 1 ? HALFTOGGLED : UNTOGGLED, notify);
     break;
   case HALFTOGGLED:
-    this->setToggleValue(UNTOGGLED,notify);
+    this->setToggleValue(UNTOGGLED, notify);
     break;
   }
 }
@@ -109,7 +81,7 @@ void FFuListViewItem::setItemThreeStepToggleAble(bool able)
 {
   if (able)
     this->setItemToggleAble(3);
-  else if (this->toggleAble > 1)
-    this->toggleAble = 1;
+  else if (toggleAble > 1)
+    toggleAble = 1;
 }
 //----------------------------------------------------------------------------

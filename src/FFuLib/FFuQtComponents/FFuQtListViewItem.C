@@ -99,17 +99,17 @@ FFuListViewItem* FFuQtListViewItem::getFirstChildItem() const
 FFuListViewItem* FFuQtListViewItem::getNextSiblingItem() const
 {
   QTreeWidgetItem* nSI = NULL;
-  if (this->parent())
+  if (QTreeWidgetItem* parent = this->parent(); parent)
   {
-    for (int i = 0; i+1 < this->parent()->childCount() && !nSI; i++)
-      if (this->parent()->child(i) == this)
-        nSI = this->parent()->child(i+1);
+    for (int i = 0; i+1 < parent->childCount() && !nSI; i++)
+      if (parent->child(i) == this)
+        nSI = parent->child(i+1);
   }
-  else if (this->treeWidget())
+  else if (QTreeWidget* parent = this->treeWidget(); parent)
   {
-    for (int i = 0; i+1 < this->treeWidget()->topLevelItemCount() && !nSI; i++)
-      if (this->treeWidget()->topLevelItem(i) == this)
-        nSI = this->treeWidget()->topLevelItem(i+1);
+    for (int i = 0; i+1 < parent->topLevelItemCount() && !nSI; i++)
+      if (parent->topLevelItem(i) == this)
+        nSI = parent->topLevelItem(i+1);
   }
 
   return dynamic_cast<FFuListViewItem*>(nSI);
@@ -124,10 +124,12 @@ FFuListViewItem* FFuQtListViewItem::getLastChildItem() const
 
 int FFuQtListViewItem::getNSiblings() const
 {
-  if (this->parent())
-    return this->parent()->childCount();
+  if (QTreeWidgetItem* parent = this->parent(); parent)
+    return parent->childCount();
+  else if (QTreeWidget* parent = this->treeWidget(); parent)
+    return parent->topLevelItemCount();
   else
-    return this->treeWidget()->topLevelItemCount();
+    return 0;
 }
 //----------------------------------------------------------------------------
 
@@ -139,7 +141,8 @@ void FFuQtListViewItem::setItemToggleAble(unsigned char able)
 
   if (this->toggleAble)
     this->setToggleValue(this->toggle,false);
-  else {
+  else
+  {
     this->setIcon(0,QIcon(QPixmap(untoggled_xpm)));
     this->toggle = UNTOGGLED;
   }
