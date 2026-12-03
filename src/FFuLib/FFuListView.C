@@ -9,6 +9,10 @@
 #include "FFuLib/FFuListViewItem.H"
 #include "FFuLib/FFuPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuaIdentifiers.H"
+#ifdef FFU_DEBUG
+#include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
+#include <iostream>
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -160,7 +164,6 @@ void FFuListView::onListItemToggled(FFuListViewItem* listItem,int toggle)
 
 void FFuListView::executePopUp(FFuListViewItem* rMBItem)
 {
-  FFuaCmdItem* id = NULL;
   if (!rMBItem) {
     // nonitem pick gives an empty permsel change from this listview
     this->clearListSelection(false);
@@ -171,10 +174,14 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
     return;
   }
 
-  // Build menu
+  // Build menu and execute at current cursor location
   this->rightMousePressed(rMBItem);
-  if (!this->popUpMenu->isMenuEmpty())
-    id = popUpMenu->executeAtCursorPos();
+#ifdef FFU_DEBUG
+  if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
+    std::cout <<"FFuListView::executePopUp(): "<< id->getText() << std::endl;
+#else
+  popUpMenu->executeAtCursorPos(false);
+#endif
 }
 //----------------------------------------------------------------------------
 
@@ -189,13 +196,15 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
   this->permTotSelectListItems({item});
   this->tmpSelected = item;
 
-  // Build menu :  
+  // Build menu and execute at current cursor location
   this->rightMousePressed(item);
+#ifdef FFU_DEBUG
+  if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
+    std::cout <<"FFuListView::executePopUp(tmp): "<< id->getText() << std::endl;
+#else
+  popUpMenu->executeAtCursorPos(false);
+#endif
 
-  FFuaCmdItem* id = NULL;
-  if (!this->popUpMenu->isMenuEmpty())
-    id = this->popUpMenu->executeAtCursorPos();// may give a realselected change
-  
   this->tmpSelected = NULL;
   this->onTmpSelectionChanged(NULL);
 

@@ -12,17 +12,13 @@
 #include "FFaLib/FFaDynCalls/FFaDynCB.H"
 #include <map>
 
-class FFuPopUpMenu;
 class FFuaCmdItem;
 
 
 class FFuMenuBase : virtual public FFuComponentBase
 {
 public:
-  FFuMenuBase() {}
-  virtual ~FFuMenuBase() {}
-
-  //! \brief Method to add entries (separators, regular items or other menus).
+  //! \brief Adds entries (separators, regular items, other menus) to this menu.
   //! \details If \a item is a FFuaCmdHeaderItem, a popup menu is created
   //! and parented to *this. Regular and header items are book-kept and must
   //! not be deleted as long as their parent menu exists.
@@ -31,12 +27,11 @@ public:
   //! pixmap+text -> icon(small pixmap) and text, pixmap only -> (big)pixmap.
   virtual bool insertCmdItem(FFuaCmdItem* item) = 0;
 
-  //! \brief Method to update sensitivity or toggle status of \a item.
+  //! \brief Updates the sensitivity or toggle status of \a item.
   virtual void updateCmdItem(FFuaCmdItem* item, bool sensitivity) = 0;
 
+  //! \brief Clears the menu.
   void deleteItems();
-
-  virtual bool isMenuEmpty() const = 0;
 
   // Invoked both for toggle and nontoggle items
   void setCommonCB(const FFaDynCB1<FFuaCmdItem*>& cb) { commonCB = cb; }
@@ -48,18 +43,27 @@ protected:
   virtual void setItemSensitivity(int,bool) {}
   virtual void setItemToggled(int,bool) {}
 
-  //convertions id's <->  FFuaCmdItem objects
-  FFuaCmdItem* findCmdItem(int anId) const;
-  int findCmdItem(FFuaCmdItem* item) const;
-  FFuPopUpMenu* findPopup(int anId) const;
-
-  virtual int basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu = NULL) = 0;
+  virtual int  basicNewItem(FFuaCmdItem* item, FFuMenuBase* menu = NULL) = 0;
   virtual void basicDeleteItems() = 0;
 
-  std::map<int,FFuaCmdItem*> cmdItems;
-  std::map<int,FFuPopUpMenu*> popups;//because stupid qt cannot retrive the popup from an id 
+  //! \brief Inserts a command into #cmdItems.
+  bool insertCmd(int id, FFuaCmdItem* cmd);
+  //! \brief Returns the key of the \a item in the #cmdItems map.
+  int findCmdItem(FFuaCmdItem* item) const;
+  //! \brief Returns the FFuaCmdItem with the unique key \a id in #cmdItems.
+  FFuaCmdItem* findCmdItem(int id) const;
+
+  //! \brief Inserts a sub-menu into #submenus.
+  bool insertMenu(int id, FFuMenuBase* menu);
+  //! \brief Returns the menu with the unique key \a id in #submenus.
+  FFuMenuBase* findMenu(int id) const;
+  //! \brief Returns a const reference to the sub-menus for external traverasal.
+  const std::map<int,FFuMenuBase*>& getSubmenus() const { return submenus; }
 
 private:
+  std::map<int,FFuaCmdItem*> cmdItems; //!< Command container of this menu
+  std::map<int,FFuMenuBase*> submenus; //!< Sub-menu container of this menu
+
   FFaDynCB1<FFuaCmdItem*> commonCB;
 };
 

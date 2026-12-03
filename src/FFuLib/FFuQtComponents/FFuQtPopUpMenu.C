@@ -16,6 +16,9 @@
 #include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuQtAuxClasses/FFuaQtPixmapCache.H"
 #include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
+#ifdef FFU_DEBUG
+#include <iostream>
+#endif
 
 
 void FFuQtAction::activated()
@@ -44,19 +47,53 @@ FFuQtPopUpMenu::FFuQtPopUpMenu(QWidget* parent) : QMenu(parent)
 }
 
 
-FFuaCmdItem* FFuQtPopUpMenu::executeAtCursorPos()
+FFuaCmdItem* FFuQtPopUpMenu::executeAtCursorPos(bool findCmd)
 {
-  return this->findCmdItem(this->actions().indexOf(this->exec(QCursor::pos())));
+  if (this->isEmpty())
+    return NULL;
+
+  QAction* action = this->exec(QCursor::pos());
+  if (!action)
+  {
+#ifdef FFU_DEBUG
+    std::cerr <<" *** FFuQtPopUpMenu::executeAtCursorPos(): No action at "
+              << QCursor::pos().x() <<" "<< QCursor::pos().y() << std::endl;
+#endif
+  }
+  else if (findCmd)
+  {
+    // Find the FFuaCmdItem associated with this action
+    if (FFuaCmdItem* item = this->findCmdItem(action); item)
+      return item;
+
+#ifdef FFU_DEBUG
+    std::cerr <<" *** FFuQtPopUpMenu::executeAtCursorPos(): The action \""
+              << action->text().toStdString() <<"\" does not belong here.";
+    for (QAction* a : this->actions())
+      std::cerr <<"\n\t"<< a->text().toStdString();
+    std::cerr << std::endl;
+#endif
+  }
+  return NULL;
 }
 
 
-bool FFuQtPopUpMenu::isMenuEmpty() const
+FFuaCmdItem* FFuQtPopUpMenu::findCmdItem(QAction* action) const
 {
-  return this->isEmpty();
+  if (int actionId = 1+this->actions().indexOf(action); actionId > 0)
+    return this->FFuMenuBase::findCmdItem(actionId);
+
+  // Check the sub-menus, if any
+  for (const std::pair<const int,FFuMenuBase*>& pm : this->getSubmenus())
+    if (FFuQtPopUpMenu* menu = dynamic_cast<FFuQtPopUpMenu*>(pm.second); menu)
+      if (FFuaCmdItem* item = menu->findCmdItem(action); item)
+        return item;
+
+  return NULL;
 }
 
 
-int FFuQtPopUpMenu::basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu)
+int FFuQtPopUpMenu::basicNewItem(FFuaCmdItem* item, FFuMenuBase* menu)
 {
   QMenu* qMenu = dynamic_cast<QMenu*>(menu);
   QAction* action = NULL;

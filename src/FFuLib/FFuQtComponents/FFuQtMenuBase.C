@@ -13,36 +13,30 @@
 bool FFuQtMenuBase::insertCmdItem(FFuaCmdItem* item)
 {
   int id = 0;
-  FFuaCmdHeaderItem* header = dynamic_cast<FFuaCmdHeaderItem*>(item);
-  if (header) {
-    FFuPopUpMenu* popup = new FFuQtPopUpMenu(dynamic_cast<QWidget*>(this));
-    if ((id = this->basicNewItem(item,popup)) > 0)
-    {
-      this->popups[id] = popup;
-      for (FFuaCmdItem* child : header->getChildren())
-        popup->insertCmdItem(child);
-    }
+  if (FFuaCmdHeaderItem* head = dynamic_cast<FFuaCmdHeaderItem*>(item); head)
+  {
+    FFuMenuBase* menu = new FFuQtPopUpMenu(dynamic_cast<QWidget*>(this));
+    if ((id = this->basicNewItem(item,menu)) > 0 && this->insertMenu(id,menu))
+      for (FFuaCmdItem* child : head->getChildren())
+        menu->insertCmdItem(child);
   }
   else if (item)
     id = this->basicNewItem(item);
   else
     this->insertSeparator();
 
-  if (id > 0)
-    this->cmdItems[id] = item;
-
-  return id >= 0;
+  return id > 0 ? this->insertCmd(id,item) : (id == 0);
 }
 
 
 void FFuQtMenuBase::updateCmdItem(FFuaCmdItem* item, bool sensitivity)
 {
-  FFuaCmdHeaderItem* header = dynamic_cast<FFuaCmdHeaderItem*>(item);
-  if (header) {
-    if (FFuPopUpMenu* popup = this->findPopup(this->findCmdItem(item)); popup)
-      for (FFuaCmdItem* child : header->getChildren())
+  if (FFuaCmdHeaderItem* head = dynamic_cast<FFuaCmdHeaderItem*>(item); head)
+  {
+    if (FFuMenuBase* menu = this->findMenu(this->findCmdItem(item)); menu)
+      for (FFuaCmdItem* child : head->getChildren())
         if (child)
-          popup->updateCmdItem(child,sensitivity);
+          menu->updateCmdItem(child,sensitivity);
   }
   else if (sensitivity)
     this->setItemSensitivity(this->findCmdItem(item), item->getSensitivity());
