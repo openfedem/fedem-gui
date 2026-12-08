@@ -176,12 +176,14 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
 
   // Build menu and execute at current cursor location
   this->rightMousePressed(rMBItem);
+  this->IAmRMBCreating = true;
 #ifdef FFU_DEBUG
   if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
     std::cout <<"FFuListView::executePopUp(): "<< id->getText() << std::endl;
 #else
   popUpMenu->executeAtCursorPos(false);
 #endif
+  this->IAmRMBCreating = false;
 }
 //----------------------------------------------------------------------------
 
@@ -198,12 +200,14 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
 
   // Build menu and execute at current cursor location
   this->rightMousePressed(item);
+  this->IAmRMBCreating = true;
 #ifdef FFU_DEBUG
   if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
     std::cout <<"FFuListView::executePopUp(tmp): "<< id->getText() << std::endl;
 #else
   popUpMenu->executeAtCursorPos(false);
 #endif
+  this->IAmRMBCreating = false;
 
   this->tmpSelected = NULL;
   this->onTmpSelectionChanged(NULL);

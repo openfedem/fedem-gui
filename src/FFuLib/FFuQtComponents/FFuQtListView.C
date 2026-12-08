@@ -8,6 +8,7 @@
 #include <QHeaderView>
 #include <QMouseEvent>
 #include <QTreeWidgetItemIterator>
+#include <QTimer>
 
 #include "FFuLib/FFuQtComponents/FFuQtListViewItem.H"
 #include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
@@ -271,12 +272,26 @@ FFuListViewItem* FFuQtListView::createListItem(const char* label,
                                                FFuListViewItem* parent,
                                                FFuListViewItem* after)
 {
+  FFuQtListViewItem* item;
   if (parent)
-    return new FFuQtListViewItem(static_cast<FFuQtListViewItem*>(parent),
+    item = new FFuQtListViewItem(static_cast<FFuQtListViewItem*>(parent),
                                  static_cast<FFuQtListViewItem*>(after), label);
   else
-    return new FFuQtListViewItem(this,
+    item = new FFuQtListViewItem(this,
                                  static_cast<FFuQtListViewItem*>(after), label);
+
+  // Issue #171: Need to wrap selection change inside a QTimer::SingleShot()
+  // to avoid Qt clobbering the change by its internal selection update,
+  // when the new item is added through a slot.
+  // This is necessary after the Qt6-port.
+  if (IAmRMBCreating)
+    QTimer::singleShot(0,this,[this,item]() {
+                         this->clearSelection();
+                         item->setSelected(true);
+                         this->setCurrentItem(item);
+                       });
+
+  return item;
 }
 //----------------------------------------------------------------------------
 

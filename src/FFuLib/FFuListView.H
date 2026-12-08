@@ -44,7 +44,7 @@ using FFuListViewItems = std::vector<FFuListViewItem*>; //!< Convenience alias
 class FFuListView : virtual public FFuComponentBase
 {
 public:
-  FFuListView() : tmpSelected(NULL), popUpMenu(NULL) {}
+  FFuListView() : tmpSelected(NULL), popUpMenu(NULL), IAmRMBCreating(false) {}
 
   // This CB is invoked for any selection changes in the lv.
   void setPermSelectionChangedCB(const FFaDynCB0& aDynCB)
@@ -177,6 +177,8 @@ protected:
   FFaDynCB0                   lMouseBReleaseCB;
   FFaDynCB1<FFuListViewItem*> rMouseBPressedCB;
   FFaDynCB1<int>              headerClickedCB;
+
+  bool IAmRMBCreating; //!< If \e true, a new item is added in a slot
 };
 
 #endif
