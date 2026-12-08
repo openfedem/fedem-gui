@@ -77,8 +77,8 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   //file
   this->fileHeader.clear();
 
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_nu"));
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_open"));
+  this->fileHeader.add("cmdId_file_nu");
+  this->fileHeader.add("cmdId_file_open");
 
   int i = 0;
   this->fileRecentHeader.clear();
@@ -88,63 +88,63 @@ FFuaUICommands* FapUAMainWindow::getCommands()
     {
       item->setToolTip("Open the model " + model);
       item->setText(std::to_string(i) + " " + model);
-      this->fileRecentHeader.push_back(item);
+      this->fileRecentHeader.add(item);
     }
-  this->fileHeader.push_back(&this->fileRecentHeader);
+  this->fileHeader.add(&this->fileRecentHeader);
 
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_save"));
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_saveAs"));
+  this->fileHeader.addSeparator();
+  this->fileHeader.add("cmdId_file_save");
+  this->fileHeader.add("cmdId_file_saveAs");
 
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_loadLink"));
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_setLinkRepository"));
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_importBeamCS"));
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_importAssembly"));
+  this->fileHeader.addSeparator();
+  this->fileHeader.add("cmdId_file_loadLink");
+  this->fileHeader.add("cmdId_file_setLinkRepository");
+  this->fileHeader.addSeparator();
+  this->fileHeader.add("cmdId_file_importBeamCS");
+  this->fileHeader.addSeparator();
+  this->fileHeader.add("cmdId_file_importAssembly");
 
   this->fileExportHeader.clear();
   this->fileExportHeader.setText("Export");
-  this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportObject"));
-  this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportView"));
-  this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportAnimation"));
-  this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportAllCurves"));
+  this->fileExportHeader.add("cmdId_export_exportObject");
+  this->fileExportHeader.add("cmdId_export_exportView");
+  this->fileExportHeader.add("cmdId_export_exportAnimation");
+  this->fileExportHeader.add("cmdId_export_exportAllCurves");
   if (FapLicenseManager::hasFeature("FA-SAP")) {
-    this->fileExportHeader.push_back(NULL);
-    this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportCGeo"));
-    this->fileExportHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_dtsDigitalTwin"));
+    this->fileExportHeader.addSeparator();
+    this->fileExportHeader.add("cmdId_export_exportCGeo");
+    this->fileExportHeader.add("cmdId_export_dtsDigitalTwin");
   }
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(&this->fileExportHeader);
+  this->fileHeader.addSeparator();
+  this->fileHeader.add(&this->fileExportHeader);
 
-  this->fileHeader.push_back(NULL);
-  this->fileHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_exit"));
+  this->fileHeader.addSeparator();
+  this->fileHeader.add("cmdId_file_exit");
 
   //edit
   this->editHeader.clear();
 
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copyObject"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copySubassembly"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copyLink"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_splitBeam"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_orientCam"));
+  this->editHeader.add("cmdId_edit_copyObject");
+  this->editHeader.add("cmdId_edit_copySubassembly");
+  this->editHeader.add("cmdId_edit_copyLink");
+  this->editHeader.add("cmdId_edit_splitBeam");
+  this->editHeader.add("cmdId_edit_orientCam");
 
-  this->editHeader.push_back(NULL);
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_erase"));
+  this->editHeader.addSeparator();
+  this->editHeader.add("cmdId_edit_erase");
 
   /* doesn't work properly yet
-  this->editHeader.push_back(NULL);
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_undo"));
+  this->editHeader.addSeparator();
+  this->editHeader.add("cmdId_edit_undo");
   */
 
-  this->editHeader.push_back(NULL);
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_listView_ensureListViewSelectedVisible"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_backward_select"));
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_forward_select"));
+  this->editHeader.addSeparator();
+  this->editHeader.add("cmdId_listView_ensureListViewSelectedVisible");
+  this->editHeader.add("cmdId_backward_select");
+  this->editHeader.add("cmdId_forward_select");
 
-  this->editHeader.push_back(NULL);
-  this->editHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_modelPreferences"));
+  this->editHeader.addSeparator();
+  this->editHeader.add("cmdId_tools_modelPreferences");
 
   //view
   this->viewHeader.clear();
@@ -152,89 +152,89 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->viewZoomHeader.clear();
   this->viewZoomHeader.setText("Zoom");
   this->viewZoomHeader.setSmallIcon(zoom_xpm);
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomAll"));
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomTo"));
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomWindow"));
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomAll");
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomTo");
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomWindow");
   /* currently not available with Qwt 6.1.2
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomAllWindow"));
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomAllWindow");
   */
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomIn"));
-  this->viewZoomHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomOut"));
-  this->viewHeader.push_back(&this->viewZoomHeader);
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomIn");
+  this->viewZoomHeader.add("cmdId_viewCtrl_zoomOut");
+  this->viewHeader.add(&this->viewZoomHeader);
 
   this->viewShiftHeader.clear();
   this->viewShiftHeader.setText("Pan");
   this->viewShiftHeader.setSmallIcon(pan_xpm);
-  this->viewShiftHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_shiftLeft"));
-  this->viewShiftHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_shiftRight"));
-  this->viewShiftHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_shiftUp"));
-  this->viewShiftHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_shiftDown"));
-  this->viewHeader.push_back(NULL);
-  this->viewHeader.push_back(&this->viewShiftHeader);
+  this->viewShiftHeader.add("cmdId_viewCtrl_shiftLeft");
+  this->viewShiftHeader.add("cmdId_viewCtrl_shiftRight");
+  this->viewShiftHeader.add("cmdId_viewCtrl_shiftUp");
+  this->viewShiftHeader.add("cmdId_viewCtrl_shiftDown");
+  this->viewHeader.addSeparator();
+  this->viewHeader.add(&this->viewShiftHeader);
 
-  this->viewHeader.push_back(NULL);
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_solidView"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_solidViewNoEdge"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_lineView"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_flatShadedView"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_topLightOnly"));
+  this->viewHeader.addSeparator();
+  this->viewHeader.add("cmdId_viewCtrl_solidView");
+  this->viewHeader.add("cmdId_viewCtrl_solidViewNoEdge");
+  this->viewHeader.add("cmdId_viewCtrl_lineView");
+  this->viewHeader.add("cmdId_viewCtrl_flatShadedView");
+  this->viewHeader.add("cmdId_viewCtrl_topLightOnly");
 
-  this->viewHeader.push_back(NULL);
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_perspectiveView"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_parallellView"));
+  this->viewHeader.addSeparator();
+  this->viewHeader.add("cmdId_viewCtrl_perspectiveView");
+  this->viewHeader.add("cmdId_viewCtrl_parallellView");
 
   this->viewPredefHeader.clear();
   this->viewPredefHeader.setText("Predefined Views");
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_isometricView"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_XYpZpY"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_XYnZpY"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_XZnYpZ"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_XZpYpZ"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_YZpXpZ"));
-  this->viewPredefHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_YZnXpZ"));
-  this->viewHeader.push_back(NULL);
-  this->viewHeader.push_back(&this->viewPredefHeader);
+  this->viewPredefHeader.add("cmdId_viewCtrl_isometricView");
+  this->viewPredefHeader.add("cmdId_viewCtrl_XYpZpY");
+  this->viewPredefHeader.add("cmdId_viewCtrl_XYnZpY");
+  this->viewPredefHeader.add("cmdId_viewCtrl_XZnYpZ");
+  this->viewPredefHeader.add("cmdId_viewCtrl_XZpYpZ");
+  this->viewPredefHeader.add("cmdId_viewCtrl_YZpXpZ");
+  this->viewPredefHeader.add("cmdId_viewCtrl_YZnXpZ");
+  this->viewHeader.addSeparator();
+  this->viewHeader.add(&this->viewPredefHeader);
 
-  this->viewHeader.push_back(NULL);
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mainWin_showModelManager"));
-  this->viewHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mainWin_showProperties"));
+  this->viewHeader.addSeparator();
+  this->viewHeader.add("cmdId_mainWin_showModelManager");
+  this->viewHeader.add("cmdId_mainWin_showProperties");
 
   //tools
   this->toolsHeader.clear();
 
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_viewFilter"));
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_setObjAppearance"));
+  this->toolsHeader.add("cmdId_tools_viewFilter");
+  this->toolsHeader.add("cmdId_mech3DObj_setObjAppearance");
 
-  this->toolsHeader.push_back(NULL);
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_objectBrowser"));
+  this->toolsHeader.addSeparator();
+  this->toolsHeader.add("cmdId_tools_objectBrowser");
 
-  this->toolsHeader.push_back(NULL);
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_distance"));
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_angle"));
+  this->toolsHeader.addSeparator();
+  this->toolsHeader.add("cmdId_tools_distance");
+  this->toolsHeader.add("cmdId_tools_angle");
 
-  this->toolsHeader.push_back(NULL);
+  this->toolsHeader.addSeparator();
   if (FapLicenseManager::hasFeature("FA-CTR"))
-    this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl_gridSnap"));
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_linkRamSettings"));
+    this->toolsHeader.add("cmdId_ctrl_gridSnap");
+  this->toolsHeader.add("cmdId_tools_linkRamSettings");
 #if defined(win32) || defined(win64)
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_setFileAssociations"));
+  this->toolsHeader.add("cmdId_tools_setFileAssociations");
 #endif
-  this->toolsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_plugins"));
+  this->toolsHeader.add("cmdId_tools_plugins");
 
   //windpower
   this->windpowerHeader.clear();
 
-  this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_airfoilDefinition"));
-  this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_bladeDefinition"));
-  this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createTurbineAssembly"));
-  this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createTurbineTower"));
+  this->windpowerHeader.add("cmdId_tools_airfoilDefinition");
+  this->windpowerHeader.add("cmdId_tools_bladeDefinition");
+  this->windpowerHeader.add("cmdId_tools_createTurbineAssembly");
+  this->windpowerHeader.add("cmdId_tools_createTurbineTower");
 
-  this->windpowerHeader.push_back(NULL);
-  this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_airEnvironment"));
+  this->windpowerHeader.addSeparator();
+  this->windpowerHeader.add("cmdId_tools_airEnvironment");
 
   if (FapLicenseManager::hasFeature("FA-SEV")) {
-    this->windpowerHeader.push_back(NULL);
-    this->windpowerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createEvents"));
+    this->windpowerHeader.addSeparator();
+    this->windpowerHeader.add("cmdId_file_createEvents");
   }
 
   //addons
@@ -246,31 +246,31 @@ FFuaUICommands* FapUAMainWindow::getCommands()
       {
         item->setToolTip(addon);
         item->setText(addon + "...");
-        this->addonsHeader.push_back(item);
+        this->addonsHeader.add(item);
       }
   }
 
   //marine
   this->marineHeader.clear();
 
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_WaveFunction"));
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_CurrFunction"));
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_VesselMotion"));
+  this->marineHeader.add("cmdId_function_WaveFunction");
+  this->marineHeader.add("cmdId_function_CurrFunction");
+  this->marineHeader.add("cmdId_dBCreate_VesselMotion");
 
-  this->marineHeader.push_back(NULL);
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_seaEnvironment"));
+  this->marineHeader.addSeparator();
+  this->marineHeader.add("cmdId_tools_seaEnvironment");
 
-  this->marineHeader.push_back(NULL);
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createRiser"));
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createJacket"));
-  this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createPile"));
+  this->marineHeader.addSeparator();
+  this->marineHeader.add("cmdId_file_createRiser");
+  this->marineHeader.add("cmdId_file_createJacket");
+  this->marineHeader.add("cmdId_file_createPile");
   if (FapLicenseManager::hasFeature("FA-SEV"))
-    this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createEvents"));
+    this->marineHeader.add("cmdId_file_createEvents");
 
   if (FapLicenseManager::hasFeature("FA-RIS")) {
-    this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_mooring"));
-    this->marineHeader.push_back(NULL);
-    this->marineHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createBeamstringPair"));
+    this->marineHeader.add("cmdId_dBCreate_mooring");
+    this->marineHeader.addSeparator();
+    this->marineHeader.add("cmdId_tools_createBeamstringPair");
   }
 
   //mech
@@ -315,120 +315,120 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->createUDEHeader.clear();
   this->createUDEHeader.setText("User-defined Elements");
 
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_attach"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_detach"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_pointToPointMove"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_allignCS"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_allignRotations"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_moveToCenter"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSticker"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_eraseStickers"));
+  this->mechHeader.add("cmdId_mech3DObj_attach");
+  this->mechHeader.add("cmdId_mech3DObj_detach");
+  this->mechHeader.add("cmdId_mech3DObj_pointToPointMove");
+  this->mechHeader.add("cmdId_mech3DObj_allignCS");
+  this->mechHeader.add("cmdId_mech3DObj_allignRotations");
+  this->mechHeader.add("cmdId_moveToCenter");
+  this->mechHeader.add("cmdId_mech3DObj_createSticker");
+  this->mechHeader.add("cmdId_edit_eraseStickers");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_loadLink"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_generic_part"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_beams"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_file_loadLink");
+  this->mechHeader.add("cmdId_dBCreate_generic_part");
+  this->mechHeader.add("cmdId_dBCreate_beams");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTriad"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_mech3DObj_createTriad");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(&this->createSpiderHeader);
-  this->createSpiderHeader.push_back(&this->createFlexibleSpiderHeader);
-  this->createFlexibleSpiderHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_createRBE3GeomSpider"));
-  this->createFlexibleSpiderHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_createRBE3GeneralSpider"));
-  this->createSpiderHeader.push_back(&this->createRigidSpiderHeader);
-  this->createRigidSpiderHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_createRBE2GeomSpider"));
-  this->createRigidSpiderHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_createRBE2GeneralSpider"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add(&this->createSpiderHeader);
+  this->createSpiderHeader.add(&this->createFlexibleSpiderHeader);
+  this->createFlexibleSpiderHeader.add("cmdId_createRBE3GeomSpider");
+  this->createFlexibleSpiderHeader.add("cmdId_createRBE3GeneralSpider");
+  this->createSpiderHeader.add(&this->createRigidSpiderHeader);
+  this->createRigidSpiderHeader.add("cmdId_createRBE2GeomSpider");
+  this->createRigidSpiderHeader.add("cmdId_createRBE2GeneralSpider");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(&this->createJointHeader);
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRevJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createBallJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRigidJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createFreeJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createFreeJoint2"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add(&this->createJointHeader);
+  this->createJointHeader.add("cmdId_mech3DObj_createRevJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createBallJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createRigidJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createFreeJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createFreeJoint2");
 
-  this->createJointHeader.push_back(NULL);
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createPrismJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createPrismJoint2"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCylJoint"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCylJoint2"));
-  this->createJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCamJoint"));
+  this->createJointHeader.addSeparator();
+  this->createJointHeader.add("cmdId_mech3DObj_createPrismJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createPrismJoint2");
+  this->createJointHeader.add("cmdId_mech3DObj_createCylJoint");
+  this->createJointHeader.add("cmdId_mech3DObj_createCylJoint2");
+  this->createJointHeader.add("cmdId_mech3DObj_createCamJoint");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createGear"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRackPinon"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_mech3DObj_createGear");
+  this->mechHeader.add("cmdId_mech3DObj_createRackPinon");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSpring"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createDamper"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_mech3DObj_createSpring");
+  this->mechHeader.add("cmdId_mech3DObj_createDamper");
 
-  this->mechHeader.push_back(&this->createSpringFunctionHeader);
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprTransStiff"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprTransForce"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprRotStiff"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprRotTorque"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SpringCharTrans"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SpringCharRot"));
+  this->mechHeader.add(&this->createSpringFunctionHeader);
+  this->createSpringFunctionHeader.add("cmdId_function_SprTransStiff");
+  this->createSpringFunctionHeader.add("cmdId_function_SprTransForce");
+  this->createSpringFunctionHeader.add("cmdId_function_SprRotStiff");
+  this->createSpringFunctionHeader.add("cmdId_function_SprRotTorque");
+  this->createSpringFunctionHeader.add("cmdId_function_SpringCharTrans");
+  this->createSpringFunctionHeader.add("cmdId_function_SpringCharRot");
 
   this->createDamperFunctionHeader.clear();
-  this->mechHeader.push_back(&this->createDamperFunctionHeader);
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaTransCoeff"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaTransForce"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaRotCoeff"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaRotTorque"));
+  this->mechHeader.add(&this->createDamperFunctionHeader);
+  this->createDamperFunctionHeader.add("cmdId_function_DaTransCoeff");
+  this->createDamperFunctionHeader.add("cmdId_function_DaTransForce");
+  this->createDamperFunctionHeader.add("cmdId_function_DaRotCoeff");
+  this->createDamperFunctionHeader.add("cmdId_function_DaRotTorque");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(&this->createFrictionHeader);
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_RotFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_TransFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_BearingFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_PrismFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_CamFriction"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add(&this->createFrictionHeader);
+  this->createFrictionHeader.add("cmdId_dBCreate_RotFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_TransFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_BearingFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_PrismFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_CamFriction");
 
   if (FapLicenseManager::hasFeature("FA-TII")) {
-    this->mechHeader.push_back(NULL);
-    this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTire"));
-    this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRoad"));
-    this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_RoadFunction"));
+    this->mechHeader.addSeparator();
+    this->mechHeader.add("cmdId_mech3DObj_createTire");
+    this->mechHeader.add("cmdId_mech3DObj_createRoad");
+    this->mechHeader.add("cmdId_function_RoadFunction");
   }
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createForce"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTorque"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_mech3DObj_createForce");
+  this->mechHeader.add("cmdId_mech3DObj_createTorque");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(&this->createSensorHeader);
-  this->createSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSimpleSensor"));
-  this->createSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRelativeSensor"));
-  this->createSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createAngleSensor"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_createStrainRosette"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add(&this->createSensorHeader);
+  this->createSensorHeader.add("cmdId_mech3DObj_createSimpleSensor");
+  this->createSensorHeader.add("cmdId_mech3DObj_createRelativeSensor");
+  this->createSensorHeader.add("cmdId_mech3DObj_createAngleSensor");
+  this->mechHeader.add("cmdId_createStrainRosette");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_GeneralFunction"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DriveFile"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_function_GeneralFunction");
+  this->mechHeader.add("cmdId_function_DriveFile");
 
 #ifdef FT_HAS_EXTCTRL
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_external_ctrl_sys"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_dBCreate_external_ctrl_sys");
 #endif
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_file_reference"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_dBCreate_file_reference");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_GenericDBObject"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_dBCreate_GenericDBObject");
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_MaterialProperty"));
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_BeamProperty"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_dBCreate_MaterialProperty");
+  this->mechHeader.add("cmdId_dBCreate_BeamProperty");
 
   int eTypes[10];
   int nTypes = FiUserElmPlugin::instance()->getElementTypes(10,eTypes);
   if (nTypes > 0) {
-    this->mechHeader.push_back(NULL);
-    this->mechHeader.push_back(&this->createUDEHeader);
+    this->mechHeader.addSeparator();
+    this->mechHeader.add(&this->createUDEHeader);
     char typeName[64];
     for (i = 0; i < nTypes; i++)
       if (FFuaCmdItem* item = FFuaCmdItem::getCmdItem("cmdId_dBCreate_UE" + std::to_string(i)); item)
@@ -436,178 +436,178 @@ FFuaUICommands* FapUAMainWindow::getCommands()
         {
           item->setText(typeName);
           item->setToolTip(typeName);
-          this->createUDEHeader.push_back(item);
+          this->createUDEHeader.add(item);
         }
   }
 
   if (FapLicenseManager::hasFeature("FA-OWL")) {
-    this->mechHeader.push_back(NULL);
-    this->mechHeader.push_back(&this->createWellHeader);
-    this->createWellHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createPipeSurface"));
-    this->createWellHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createPipeString"));
-    this->createWellHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createDrillString"));
+    this->mechHeader.addSeparator();
+    this->mechHeader.add(&this->createWellHeader);
+    this->createWellHeader.add("cmdId_file_createPipeSurface");
+    this->createWellHeader.add("cmdId_file_createPipeString");
+    this->createWellHeader.add("cmdId_file_createDrillString");
   }
 
-  this->mechHeader.push_back(NULL);
-  this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_Assembly"));
+  this->mechHeader.addSeparator();
+  this->mechHeader.add("cmdId_dBCreate_Assembly");
 
   if (FapLicenseManager::hasFeature("FA-SEV")) {
-    this->mechHeader.push_back(NULL);
-    this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_file_createEvents"));
-    this->mechHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_eventDefinition"));
+    this->mechHeader.addSeparator();
+    this->mechHeader.add("cmdId_file_createEvents");
+    this->mechHeader.add("cmdId_tools_eventDefinition");
   }
 
   //ctrl
   this->ctrlHeader.clear();
 
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_rotate"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_addPoint"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_removePoint"));
+  this->ctrlHeader.add("cmdId_ctrl3DObj_rotate");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_addPoint");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_removePoint");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createInput"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createOutput"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createInput");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createOutput");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createAmplifier"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPower"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createAmplifier");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPower");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createComparator"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createAdder"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createMultiplyer"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createComparator");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createAdder");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createMultiplyer");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createIntegrator"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLimDerivator"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createIntegrator");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createLimDerivator");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createTimeDelay"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createSampleHold"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createTimeDelay");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createSampleHold");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLogicalSwitch"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLimitation"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createLogicalSwitch");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createLimitation");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createDeadZone"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createHysteresis"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createDeadZone");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createHysteresis");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPid"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPi"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPd"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPid");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPi");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPd");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimIlimD"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPIlimD"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimI"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimD"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPlimIlimD");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPIlimD");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPlimI");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createPlimD");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createRealPole"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createCompConjPole"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createRealPole");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_createCompConjPole");
 
-  this->ctrlHeader.push_back(NULL);
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_create1ordTF"));
-  this->ctrlHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_create2ordTF"));
+  this->ctrlHeader.addSeparator();
+  this->ctrlHeader.add("cmdId_ctrl3DObj_create1ordTF");
+  this->ctrlHeader.add("cmdId_ctrl3DObj_create2ordTF");
 
   //solve
   this->solveMainHeader.clear();
 
 #ifdef FT_HAS_SOLVERS
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_reduceAllLinks"));
+  this->solveMainHeader.add("cmdId_solve_reduceAllLinks");
 #endif
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveDynamicsBasic"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveDynamicsAdvanced"));
+  this->solveMainHeader.add("cmdId_solve_solveDynamicsBasic");
+  this->solveMainHeader.add("cmdId_solve_solveDynamicsAdvanced");
 #ifdef FT_HAS_SOLVERS
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStress"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveModes"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveRosette"));
+  this->solveMainHeader.add("cmdId_solve_solveStress");
+  this->solveMainHeader.add("cmdId_solve_solveModes");
+  this->solveMainHeader.add("cmdId_solve_solveRosette");
   if (FapLicenseManager::hasFeature("FA-DRB"))
-    this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStrainCoat"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveAll"));
+    this->solveMainHeader.add("cmdId_solve_solveStrainCoat");
+  this->solveMainHeader.add("cmdId_solve_solveAll");
   if (FapLicenseManager::hasFeature("FA-SEV"))
-    this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveEvents"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_prepareBatch"));
+    this->solveMainHeader.add("cmdId_solve_solveEvents");
+  this->solveMainHeader.add("cmdId_solve_prepareBatch");
 
-  this->solveMainHeader.push_back(NULL);
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveStress"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveModes"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveRosette"));
+  this->solveMainHeader.addSeparator();
+  this->solveMainHeader.add("cmdId_solve_manageSolveStress");
+  this->solveMainHeader.add("cmdId_solve_manageSolveModes");
+  this->solveMainHeader.add("cmdId_solve_manageSolveRosette");
   if (FapLicenseManager::hasFeature("FA-DRB"))
-    this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveStrainCoat"));
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_preferences"));
+    this->solveMainHeader.add("cmdId_solve_manageSolveStrainCoat");
+  this->solveMainHeader.add("cmdId_tools_preferences");
 
-  this->solveMainHeader.push_back(NULL);
-  this->solveMainHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_stopSolver"));
+  this->solveMainHeader.addSeparator();
+  this->solveMainHeader.add("cmdId_solve_stopSolver");
 #endif
 
   //result
   this->resultHeader.clear();
 
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_showRDBSelector"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_graph"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_curve"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_animation"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_graphGroup"));
+  this->resultHeader.add("cmdId_graph_showRDBSelector");
+  this->resultHeader.add("cmdId_dBCreate_graph");
+  this->resultHeader.add("cmdId_dBCreate_curve");
+  this->resultHeader.add("cmdId_dBCreate_animation");
+  this->resultHeader.add("cmdId_dBCreate_graphGroup");
 
-  this->resultHeader.push_back(NULL);
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_show"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_animation_show"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_animation_hide"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_animation_showControls"));
+  this->resultHeader.addSeparator();
+  this->resultHeader.add("cmdId_graph_show");
+  this->resultHeader.add("cmdId_animation_show");
+  this->resultHeader.add("cmdId_animation_hide");
+  this->resultHeader.add("cmdId_animation_showControls");
 
-  this->resultHeader.push_back(NULL);
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_miniFileBrowser"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_refreshRDB"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_eraseSimuleRes"));
+  this->resultHeader.addSeparator();
+  this->resultHeader.add("cmdId_tools_miniFileBrowser");
+  this->resultHeader.add("cmdId_solve_refreshRDB");
+  this->resultHeader.add("cmdId_solve_eraseSimuleRes");
   if (FapLicenseManager::hasFeature("FA-SEV"))
-    this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_eraseEventRes"));
+    this->resultHeader.add("cmdId_solve_eraseEventRes");
 
 #ifdef FT_HAS_SOLVERS
-  this->resultHeader.push_back(NULL);
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_deleteStressResults"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_deleteModesResults"));
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_deleteRosetteResults"));
+  this->resultHeader.addSeparator();
+  this->resultHeader.add("cmdId_solve_deleteStressResults");
+  this->resultHeader.add("cmdId_solve_deleteModesResults");
+  this->resultHeader.add("cmdId_solve_deleteRosetteResults");
   if (FapLicenseManager::hasFeature("FA-DRB"))
-    this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_deleteStrainCoatResults"));
+    this->resultHeader.add("cmdId_solve_deleteStrainCoatResults");
 #endif
-  this->resultHeader.push_back(NULL);
-  this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_addResultsProbe"));
+  this->resultHeader.addSeparator();
+  this->resultHeader.add("cmdId_addResultsProbe");
 
   //windows
   this->windowsHeader.clear();
 
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_workSpace_cascade"));
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_workSpace_tile"));
+  this->windowsHeader.add("cmdId_workSpace_cascade");
+  this->windowsHeader.add("cmdId_workSpace_tile");
 
-  this->windowsHeader.push_back(NULL);
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_workSpace_tabs"));
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_workSpace_subWins"));
+  this->windowsHeader.addSeparator();
+  this->windowsHeader.add("cmdId_workSpace_tabs");
+  this->windowsHeader.add("cmdId_workSpace_subWins");
 
-  this->windowsHeader.push_back(NULL);
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech_show"));
+  this->windowsHeader.addSeparator();
+  this->windowsHeader.add("cmdId_mech_show");
   if (FapLicenseManager::hasFeature("FA-CTR"))
-    this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl_show"));
-  this->windowsHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_outputList"));
+    this->windowsHeader.add("cmdId_ctrl_show");
+  this->windowsHeader.add("cmdId_tools_outputList");
 
   //help
   this->helpHeader.clear();
 
-  this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_help_startGuide"));
+  this->helpHeader.add("cmdId_help_startGuide");
 
-  this->helpHeader.push_back(NULL);
+  this->helpHeader.addSeparator();
   if (FapLicenseManager::hasUserGuide())
-    this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_help_usersGuide"));
+    this->helpHeader.add("cmdId_help_usersGuide");
   if (FapLicenseManager::hasTheoryGuide())
-    this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_help_theoryGuide"));
+    this->helpHeader.add("cmdId_help_theoryGuide");
   if (FapLicenseManager::hasReferenceGuide())
-    this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_contextHelp_select"));
+    this->helpHeader.add("cmdId_contextHelp_select");
   if (FapLicenseManager::hasComAPIGuide())
-    this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_help_comApi"));
-  this->helpHeader.push_back(NULL);
-  this->helpHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_help_about"));
+    this->helpHeader.add("cmdId_help_comApi");
+  this->helpHeader.addSeparator();
+  this->helpHeader.add("cmdId_help_about");
 
 
   //Toolbar order in FuiQtMainWindow constr
@@ -653,27 +653,27 @@ FFuaUICommands* FapUAMainWindow::getCommands()
 
   this->stressHeader.clear();
   this->stressHeader.setText("Stress Recovery");
-  this->stressHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStress"));
-  this->stressHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveStress"));
+  this->stressHeader.add("cmdId_solve_solveStress");
+  this->stressHeader.add("cmdId_solve_manageSolveStress");
   cmds->toolBars[FuiMainWindow::SOLVE].push_back(&this->stressHeader);
 
   this->modesHeader.clear();
   this->modesHeader.setText("Mode Shape Recovery");
-  this->modesHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveModes"));
-  this->modesHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveModes"));
+  this->modesHeader.add("cmdId_solve_solveModes");
+  this->modesHeader.add("cmdId_solve_manageSolveModes");
   cmds->toolBars[FuiMainWindow::SOLVE].push_back(&this->modesHeader);
 
   this->rosetteHeader.clear();
   this->rosetteHeader.setText("Strain Rosette Recovery");
-  this->rosetteHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveRosette"));
-  this->rosetteHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveRosette"));
+  this->rosetteHeader.add("cmdId_solve_solveRosette");
+  this->rosetteHeader.add("cmdId_solve_manageSolveRosette");
   cmds->toolBars[FuiMainWindow::SOLVE].push_back(&this->rosetteHeader);
 
   if (FapLicenseManager::hasFeature("FA-DRB")) {
     this->strainCoatHeader.clear();
     this->strainCoatHeader.setText("Strain Coat Recovery");
-    this->strainCoatHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStrainCoat"));
-    this->strainCoatHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_manageSolveStrainCoat"));
+    this->strainCoatHeader.add("cmdId_solve_solveStrainCoat");
+    this->strainCoatHeader.add("cmdId_solve_manageSolveStrainCoat");
     cmds->toolBars[FuiMainWindow::SOLVE].push_back(&this->strainCoatHeader);
   }
 
@@ -738,11 +738,11 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->threedSymbolSizeHeader.setToolTip("Set symbol Size");
   cmds->toolBars[FuiMainWindow::THREEDVIEWS].push_back(NULL);
   cmds->toolBars[FuiMainWindow::THREEDVIEWS].push_back(&this->threedSymbolSizeHeader);
-  this->threedSymbolSizeHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_symbolSize0001"));
-  this->threedSymbolSizeHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_symbolSize001"));
-  this->threedSymbolSizeHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_symbolSize01"));
-  this->threedSymbolSizeHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_symbolSize1"));
-  this->threedSymbolSizeHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_symbolSize10"));
+  this->threedSymbolSizeHeader.add("cmdId_viewCtrl_symbolSize0001");
+  this->threedSymbolSizeHeader.add("cmdId_viewCtrl_symbolSize001");
+  this->threedSymbolSizeHeader.add("cmdId_viewCtrl_symbolSize01");
+  this->threedSymbolSizeHeader.add("cmdId_viewCtrl_symbolSize1");
+  this->threedSymbolSizeHeader.add("cmdId_viewCtrl_symbolSize10");
 
   cmds->toolBars[FuiMainWindow::THREEDVIEWS].push_back(NULL);
   cmds->toolBars[FuiMainWindow::THREEDVIEWS].push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_isometricView"));
@@ -788,35 +788,35 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->mechCreateSingleJointHeader.clear();
   this->mechCreateSingleJointHeader.setText("Point-to-point Joints");
   this->mechCreateSingleJointHeader.setMenuButtonPopupMode(true);
-  this->mechCreateSingleJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRevJoint"));
-  this->mechCreateSingleJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createBallJoint"));
-  this->mechCreateSingleJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRigidJoint"));
-  this->mechCreateSingleJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createFreeJoint"));
-  this->mechCreateSingleJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createFreeJoint2"));
+  this->mechCreateSingleJointHeader.add("cmdId_mech3DObj_createRevJoint");
+  this->mechCreateSingleJointHeader.add("cmdId_mech3DObj_createBallJoint");
+  this->mechCreateSingleJointHeader.add("cmdId_mech3DObj_createRigidJoint");
+  this->mechCreateSingleJointHeader.add("cmdId_mech3DObj_createFreeJoint");
+  this->mechCreateSingleJointHeader.add("cmdId_mech3DObj_createFreeJoint2");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateSingleJointHeader);
 
   this->mechCreateMultiJointHeader.clear();
   this->mechCreateMultiJointHeader.setText("Point-to-path Joints");
   this->mechCreateMultiJointHeader.setMenuButtonPopupMode(true);
-  this->mechCreateMultiJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createPrismJoint"));
-  this->mechCreateMultiJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createPrismJoint2"));
-  this->mechCreateMultiJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCylJoint"));
-  this->mechCreateMultiJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCylJoint2"));
-  this->mechCreateMultiJointHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createCamJoint"));
+  this->mechCreateMultiJointHeader.add("cmdId_mech3DObj_createPrismJoint");
+  this->mechCreateMultiJointHeader.add("cmdId_mech3DObj_createPrismJoint2");
+  this->mechCreateMultiJointHeader.add("cmdId_mech3DObj_createCylJoint");
+  this->mechCreateMultiJointHeader.add("cmdId_mech3DObj_createCylJoint2");
+  this->mechCreateMultiJointHeader.add("cmdId_mech3DObj_createCamJoint");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateMultiJointHeader);
 
   this->mechCreateGearHeader.clear();
   this->mechCreateGearHeader.setText("Gears");
   this->mechCreateGearHeader.setMenuButtonPopupMode(true);
-  this->mechCreateGearHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createGear"));
-  this->mechCreateGearHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRackPinon"));
+  this->mechCreateGearHeader.add("cmdId_mech3DObj_createGear");
+  this->mechCreateGearHeader.add("cmdId_mech3DObj_createRackPinon");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateGearHeader);
 
   this->mechCreateSpringHeader.clear();
   this->mechCreateSpringHeader.setText("Axial Springs and Dampers");
   this->mechCreateSpringHeader.setMenuButtonPopupMode(true);
-  this->mechCreateSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSpring"));
-  this->mechCreateSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createDamper"));
+  this->mechCreateSpringHeader.add("cmdId_mech3DObj_createSpring");
+  this->mechCreateSpringHeader.add("cmdId_mech3DObj_createDamper");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateSpringHeader);
 
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTriad"));
@@ -824,25 +824,25 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->mechCreateForceHeader.clear();
   this->mechCreateForceHeader.setText("External Forces");
   this->mechCreateForceHeader.setMenuButtonPopupMode(true);
-  this->mechCreateForceHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createForce"));
-  this->mechCreateForceHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTorque"));
+  this->mechCreateForceHeader.add("cmdId_mech3DObj_createForce");
+  this->mechCreateForceHeader.add("cmdId_mech3DObj_createTorque");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateForceHeader);
 
   if (FapLicenseManager::hasFeature("FA-TII")) {
     this->mechCreateTireHeader.clear();
     this->mechCreateTireHeader.setText("Tires and Roads");
     this->mechCreateTireHeader.setMenuButtonPopupMode(true);
-    this->mechCreateTireHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createTire"));
-    this->mechCreateTireHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRoad"));
+    this->mechCreateTireHeader.add("cmdId_mech3DObj_createTire");
+    this->mechCreateTireHeader.add("cmdId_mech3DObj_createRoad");
     cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateTireHeader);
   }
 
   this->mechCreateSensorHeader.clear();
   this->mechCreateSensorHeader.setText("Sensors");
   this->mechCreateSensorHeader.setMenuButtonPopupMode(true);
-  this->mechCreateSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSimpleSensor"));
-  this->mechCreateSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createRelativeSensor"));
-  this->mechCreateSensorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createAngleSensor"));
+  this->mechCreateSensorHeader.add("cmdId_mech3DObj_createSimpleSensor");
+  this->mechCreateSensorHeader.add("cmdId_mech3DObj_createRelativeSensor");
+  this->mechCreateSensorHeader.add("cmdId_mech3DObj_createAngleSensor");
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(&this->mechCreateSensorHeader);
 
   cmds->toolBars[FuiMainWindow::MECHCREATE].push_back(FFuaCmdItem::getCmdItem("cmdId_createStrainRosette"));
@@ -857,17 +857,17 @@ FFuaUICommands* FapUAMainWindow::getCommands()
 
   this->mechMoveHeader.clear();
   this->mechMoveHeader.setText("Move Object");
-  this->mechMoveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_pointToPointMove"));
-  this->mechMoveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_allignCS"));
-  this->mechMoveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_allignRotations"));
-  this->mechMoveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_moveToCenter"));
+  this->mechMoveHeader.add("cmdId_mech3DObj_pointToPointMove");
+  this->mechMoveHeader.add("cmdId_mech3DObj_allignCS");
+  this->mechMoveHeader.add("cmdId_mech3DObj_allignRotations");
+  this->mechMoveHeader.add("cmdId_moveToCenter");
   cmds->toolBars[FuiMainWindow::MECHMODELLINGTOOLS].push_back(&this->mechMoveHeader);
 
   /* removed to save toolbar space (stickers not that important)
   this->mechStickerHeader.clear();
   this->mechStickerHeader.setText("Stickers");
-  this->mechStickerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_eraseStickers"));
-  this->mechStickerHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_mech3DObj_createSticker"));
+  this->mechStickerHeader.add("cmdId_edit_eraseStickers");
+  this->mechStickerHeader.add("cmdId_mech3DObj_createSticker");
   cmds->toolBars[FuiMainWindow::MECHMODELLINGTOOLS].push_back(&this->mechStickerHeader);
   */
 
@@ -875,62 +875,62 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   if (FapLicenseManager::hasFeature("FA-CTR")) {
     this->ctrlCreateInputHeader.clear();
     this->ctrlCreateInputHeader.setText("Inputs/Outputs");
-    this->ctrlCreateInputHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createInput"));
-    this->ctrlCreateInputHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createOutput"));
+    this->ctrlCreateInputHeader.add("cmdId_ctrl3DObj_createInput");
+    this->ctrlCreateInputHeader.add("cmdId_ctrl3DObj_createOutput");
 
     this->ctrlCreateAmplifierHeader.clear();
     this->ctrlCreateAmplifierHeader.setText("Amplifiers");
-    this->ctrlCreateAmplifierHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createAmplifier"));
-    this->ctrlCreateAmplifierHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPower"));
+    this->ctrlCreateAmplifierHeader.add("cmdId_ctrl3DObj_createAmplifier");
+    this->ctrlCreateAmplifierHeader.add("cmdId_ctrl3DObj_createPower");
 
     this->ctrlCreateComparatorHeader.clear();
     this->ctrlCreateComparatorHeader.setText("Operators");
-    this->ctrlCreateComparatorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createComparator"));
-    this->ctrlCreateComparatorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createAdder"));
-    this->ctrlCreateComparatorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createMultiplyer"));
+    this->ctrlCreateComparatorHeader.add("cmdId_ctrl3DObj_createComparator");
+    this->ctrlCreateComparatorHeader.add("cmdId_ctrl3DObj_createAdder");
+    this->ctrlCreateComparatorHeader.add("cmdId_ctrl3DObj_createMultiplyer");
 
     this->ctrlCreateIntegratorHeader.clear();
     this->ctrlCreateIntegratorHeader.setText("Derivators");
-    this->ctrlCreateIntegratorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createIntegrator"));
-    this->ctrlCreateIntegratorHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLimDerivator"));
+    this->ctrlCreateIntegratorHeader.add("cmdId_ctrl3DObj_createIntegrator");
+    this->ctrlCreateIntegratorHeader.add("cmdId_ctrl3DObj_createLimDerivator");
 
     this->ctrlCreateTimeDelayHeader.clear();
     this->ctrlCreateTimeDelayHeader.setText("Delays");
-    this->ctrlCreateTimeDelayHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createTimeDelay"));
-    this->ctrlCreateTimeDelayHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createSampleHold"));
+    this->ctrlCreateTimeDelayHeader.add("cmdId_ctrl3DObj_createTimeDelay");
+    this->ctrlCreateTimeDelayHeader.add("cmdId_ctrl3DObj_createSampleHold");
 
     this->ctrlCreateLogicalSwitchHeader.clear();
     this->ctrlCreateLogicalSwitchHeader.setText("Switches");
-    this->ctrlCreateLogicalSwitchHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLogicalSwitch"));
-    this->ctrlCreateLogicalSwitchHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createLimitation"));
+    this->ctrlCreateLogicalSwitchHeader.add("cmdId_ctrl3DObj_createLogicalSwitch");
+    this->ctrlCreateLogicalSwitchHeader.add("cmdId_ctrl3DObj_createLimitation");
 
     this->ctrlCreateDeadZoneHeader.clear();
     this->ctrlCreateDeadZoneHeader.setText("Hysteresis");
-    this->ctrlCreateDeadZoneHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createDeadZone"));
-    this->ctrlCreateDeadZoneHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createHysteresis"));
+    this->ctrlCreateDeadZoneHeader.add("cmdId_ctrl3DObj_createDeadZone");
+    this->ctrlCreateDeadZoneHeader.add("cmdId_ctrl3DObj_createHysteresis");
 
     this->ctrlCreatePidHeader.clear();
     this->ctrlCreatePidHeader.setText("PIDs");
-    this->ctrlCreatePidHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPid"));
-    this->ctrlCreatePidHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPi"));
-    this->ctrlCreatePidHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPd"));
+    this->ctrlCreatePidHeader.add("cmdId_ctrl3DObj_createPid");
+    this->ctrlCreatePidHeader.add("cmdId_ctrl3DObj_createPi");
+    this->ctrlCreatePidHeader.add("cmdId_ctrl3DObj_createPd");
 
     this->ctrlCreatePlimIlimDHeader.clear();
     this->ctrlCreatePlimIlimDHeader.setText("Limited PIDs");
-    this->ctrlCreatePlimIlimDHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimIlimD"));
-    this->ctrlCreatePlimIlimDHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPIlimD"));
-    this->ctrlCreatePlimIlimDHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimI"));
-    this->ctrlCreatePlimIlimDHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createPlimD"));
+    this->ctrlCreatePlimIlimDHeader.add("cmdId_ctrl3DObj_createPlimIlimD");
+    this->ctrlCreatePlimIlimDHeader.add("cmdId_ctrl3DObj_createPIlimD");
+    this->ctrlCreatePlimIlimDHeader.add("cmdId_ctrl3DObj_createPlimI");
+    this->ctrlCreatePlimIlimDHeader.add("cmdId_ctrl3DObj_createPlimD");
 
     this->ctrlCreateRealPoleHeader.clear();
     this->ctrlCreateRealPoleHeader.setText("Poles");
-    this->ctrlCreateRealPoleHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createRealPole"));
-    this->ctrlCreateRealPoleHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_createCompConjPole"));
+    this->ctrlCreateRealPoleHeader.add("cmdId_ctrl3DObj_createRealPole");
+    this->ctrlCreateRealPoleHeader.add("cmdId_ctrl3DObj_createCompConjPole");
 
     this->ctrlCreate1ordTFHeader.clear();
     this->ctrlCreate1ordTFHeader.setText("Transfer Functions");
-    this->ctrlCreate1ordTFHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_create1ordTF"));
-    this->ctrlCreate1ordTFHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_ctrl3DObj_create2ordTF"));
+    this->ctrlCreate1ordTFHeader.add("cmdId_ctrl3DObj_create1ordTF");
+    this->ctrlCreate1ordTFHeader.add("cmdId_ctrl3DObj_create2ordTF");
 
     cmds->toolBars[FuiMainWindow::CTRLCREATE] = {
       &this->ctrlCreateInputHeader,

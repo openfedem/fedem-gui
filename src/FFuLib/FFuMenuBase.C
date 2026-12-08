@@ -12,7 +12,13 @@ void FFuMenuBase::deleteItems()
 {
   this->basicDeleteItems();
   cmdItems.clear();
-  popups.clear();
+  submenus.clear();
+}
+
+
+bool FFuMenuBase::insertCmd(int id, FFuaCmdItem* item)
+{
+  return cmdItems.emplace(id,item).second;
 }
 
 
@@ -22,23 +28,29 @@ void FFuMenuBase::setCmdItemToggled(FFuaCmdItem* item, bool toggle)
 }
 
 
-FFuaCmdItem* FFuMenuBase::findCmdItem(int anId) const
+FFuaCmdItem* FFuMenuBase::findCmdItem(int id) const
 {
-  std::map<int,FFuaCmdItem*>::const_iterator id = cmdItems.find(anId);
-  return id == cmdItems.end() ? NULL : id->second;
+  std::map<int,FFuaCmdItem*>::const_iterator it = cmdItems.find(id);
+  return it == cmdItems.end() ? NULL : it->second;
 }
-
 
 int FFuMenuBase::findCmdItem(FFuaCmdItem* item) const
 {
-  for (const std::pair<const int,FFuaCmdItem*>& id : this->cmdItems)
+  for (const std::pair<const int,FFuaCmdItem*>& id : cmdItems)
     if (id.second == item) return id.first;
+
   return 0;
 }
 
 
-FFuPopUpMenu* FFuMenuBase::findPopup(int anId) const
+bool FFuMenuBase::insertMenu(int id, FFuMenuBase* menu)
 {
-  std::map<int,FFuPopUpMenu*>::const_iterator id = popups.find(anId);
-  return id == popups.end() ? NULL : id->second;
+  return submenus.emplace(id,menu).second;
+}
+
+
+FFuMenuBase* FFuMenuBase::findMenu(int id) const
+{
+  std::map<int,FFuMenuBase*>::const_iterator it = submenus.find(id);
+  return it == submenus.end() ? NULL : it->second;
 }

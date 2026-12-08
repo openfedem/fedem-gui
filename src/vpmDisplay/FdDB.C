@@ -282,28 +282,29 @@ namespace
 
   void objectCreator(int mode)
   {
+    FmModelMemberBase* obj = NULL;
     switch (mode) {
     case FuiModes::MAKETRIAD_MODE:
       FpPM::vpmSetUndoPoint("Triad");
       if (firstPickedFmObject &&
           firstPickedFmObject->isOfType(FmPart::getClassTypeID()))
-        Fedem::createTriad(FdPickedPoints::getFirstPickedPoint(),
-                           firstPickedFmObject);
+        obj = Fedem::createTriad(FdPickedPoints::getFirstPickedPoint(),
+                                 firstPickedFmObject);
       else
-        Fedem::createTriad(FdPickedPoints::getFirstPickedPoint(),
-                           dynamic_cast<FmSubAssembly*>(FapEventManager::getFirstPermSelectedObject()));
+        obj = Fedem::createTriad(FdPickedPoints::getFirstPickedPoint(),
+                                 dynamic_cast<FmSubAssembly*>(FapEventManager::getFirstPermSelectedObject()));
       break;
 
     case FuiModes::MAKEFORCE_MODE:
       FpPM::vpmSetUndoPoint("Force");
-      Fedem::createLoad(FmLoad::FORCE,FdPickedPoints::getFirstPickedPoint(),
-                        firstCreateDirection,firstPickedFmObject);
+      obj = Fedem::createLoad(FmLoad::FORCE,FdPickedPoints::getFirstPickedPoint(),
+                              firstCreateDirection,firstPickedFmObject);
       break;
 
     case FuiModes::MAKETORQUE_MODE:
       FpPM::vpmSetUndoPoint("Torque");
-      Fedem::createLoad(FmLoad::TORQUE,FdPickedPoints::getFirstPickedPoint(),
-                        firstCreateDirection,firstPickedFmObject);
+      obj = Fedem::createLoad(FmLoad::TORQUE,FdPickedPoints::getFirstPickedPoint(),
+                              firstCreateDirection,firstPickedFmObject);
       break;
 
     case FuiModes::MAKESTICKER_MODE:
@@ -314,106 +315,106 @@ namespace
 
     case FuiModes::MAKETIRE_MODE:
       FpPM::vpmSetUndoPoint("Tire");
-      Fedem::createTire(dynamic_cast<FmRevJoint*>(FapEventManager::getPermSelectedObject(0)));
+      obj = Fedem::createTire(dynamic_cast<FmRevJoint*>(FapEventManager::getPermSelectedObject(0)));
       break;
 
     case FuiModes::MAKESIMPLESENSOR_MODE:
       FpPM::vpmSetUndoPoint("Simple sensor");
-      Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)));
+      obj = Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)));
       break;
 
     case FuiModes::MAKERELATIVESENSOR_MODE:
       FpPM::vpmSetUndoPoint("Relative sensor");
-      Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)),
-                          dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(1)));
+      obj = Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)),
+                                dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(1)));
       break;
 
     case FuiModes::MAKEANGLESENSOR_MODE:
       FpPM::vpmSetUndoPoint("Angle sensor");
-      Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)),
-                          dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(1)),
-                          dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(2)),
-                          dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(3)));
+      obj = Fedem::createSensor(dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(0)),
+                                dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(1)),
+                                dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(2)),
+                                dynamic_cast<FmIsMeasuredBase*>(FapEventManager::getPermSelectedObject(3)));
       break;
 
     case FuiModes::MAKEDAMPER_MODE:
       FpPM::vpmSetUndoPoint("Damper");
-      Fedem::createAxialDamper(FdPickedPoints::getFirstPickedPoint(),
-                               FdPickedPoints::getSecondPickedPoint(),
-                               firstPickedFmObject,secondPickedFmObject);
+      obj = Fedem::createAxialDamper(FdPickedPoints::getFirstPickedPoint(),
+                                     FdPickedPoints::getSecondPickedPoint(),
+                                     firstPickedFmObject,secondPickedFmObject);
       break;
 
     case FuiModes::MAKEREVJOINT_MODE:
       FpPM::vpmSetUndoPoint("Revolute joint");
-      Fedem::createRevJoint(FdPickedPoints::getFirstPickedPoint(),
-                            firstCreateDirection);
+      obj = Fedem::createRevJoint(FdPickedPoints::getFirstPickedPoint(),
+                                  firstCreateDirection);
       break;
 
     case FuiModes::MAKEBALLJOINT_MODE:
       FpPM::vpmSetUndoPoint("Ball joint");
-      Fedem::createBallJoint(FdPickedPoints::getFirstPickedPoint());
+      obj = Fedem::createBallJoint(FdPickedPoints::getFirstPickedPoint());
       break;
 
     case FuiModes::MAKERIGIDJOINT_MODE:
       FpPM::vpmSetUndoPoint("Rigid joint");
-      Fedem::createRigidJoint(FdPickedPoints::getFirstPickedPoint());
+      obj = Fedem::createRigidJoint(FdPickedPoints::getFirstPickedPoint());
       break;
 
     case FuiModes::MAKEFREEJOINT_MODE:
       FpPM::vpmSetUndoPoint("Free joint");
-      Fedem::createFreeJoint(FdPickedPoints::getFirstPickedPoint(),
-                             FdPickedPoints::getSecondPickedPoint(),
-                             firstCreateDirDefined ? &firstCreateDirection : NULL);
+      obj = Fedem::createFreeJoint(FdPickedPoints::getFirstPickedPoint(),
+                                   FdPickedPoints::getSecondPickedPoint(),
+                                   firstCreateDirDefined ? &firstCreateDirection : NULL);
       break;
 
     case FuiModes::MAKEFREEJOINTBETWEENTRIADS_MODE:
       FpPM::vpmSetUndoPoint("Free joint");
-      Fedem::createJoint(FmFreeJoint::getClassTypeID(),
-                         firstPickedFmObject,secondPickedFmObject,
-                         &FdPickedPoints::getFirstPickedPoint());
+      obj = Fedem::createJoint(FmFreeJoint::getClassTypeID(),
+                               firstPickedFmObject,secondPickedFmObject,
+                               &FdPickedPoints::getFirstPickedPoint());
       break;
 
     case FuiModes::MAKECYLJOINT_MODE:
       FpPM::vpmSetUndoPoint("Cylindric joint");
-      Fedem::createJoint(FmCylJoint::getClassTypeID(),
-                         FdPickedPoints::getFirstPickedPoint(),
-                         FdPickedPoints::getSecondPickedPoint(),
-                         firstCreateDirection);
+      obj = Fedem::createJoint(FmCylJoint::getClassTypeID(),
+                               FdPickedPoints::getFirstPickedPoint(),
+                               FdPickedPoints::getSecondPickedPoint(),
+                               firstCreateDirection);
       break;
     case FuiModes::MAKECYLJOINTBETWEENTRIADS_MODE:
       FpPM::vpmSetUndoPoint("Cylindric joint");
-      Fedem::createJoint(FmCylJoint::getClassTypeID(),
-                         firstPickedFmObject,secondPickedFmObject,
-                         firstCreateDirection,thirdPickedFmObject);
+      obj = Fedem::createJoint(FmCylJoint::getClassTypeID(),
+                               firstPickedFmObject,secondPickedFmObject,
+                               firstCreateDirection,thirdPickedFmObject);
       break;
 
     case FuiModes::MAKEPRISMJOINT_MODE:
       FpPM::vpmSetUndoPoint("Prismatic joint");
-      Fedem::createJoint(FmPrismJoint::getClassTypeID(),
-                         FdPickedPoints::getFirstPickedPoint(),
-                         FdPickedPoints::getSecondPickedPoint(),
-                         firstCreateDirection);
+      obj = Fedem::createJoint(FmPrismJoint::getClassTypeID(),
+                               FdPickedPoints::getFirstPickedPoint(),
+                               FdPickedPoints::getSecondPickedPoint(),
+                               firstCreateDirection);
       break;
 
     case FuiModes::MAKEPRISMJOINTBETWEENTRIADS_MODE:
       FpPM::vpmSetUndoPoint("Prismatic joint");
-      Fedem::createJoint(FmPrismJoint::getClassTypeID(),
-                         firstPickedFmObject,secondPickedFmObject,
-                         firstCreateDirection,thirdPickedFmObject);
+      obj = Fedem::createJoint(FmPrismJoint::getClassTypeID(),
+                               firstPickedFmObject,secondPickedFmObject,
+                               firstCreateDirection,thirdPickedFmObject);
       break;
 
     case FuiModes::MAKESPRING_MODE:
       FpPM::vpmSetUndoPoint("Spring");
-      Fedem::createAxialSpring(FdPickedPoints::getFirstPickedPoint(),
-                               FdPickedPoints::getSecondPickedPoint(),
-                               firstPickedFmObject,secondPickedFmObject);
+      obj = Fedem::createAxialSpring(FdPickedPoints::getFirstPickedPoint(),
+                                     FdPickedPoints::getSecondPickedPoint(),
+                                     firstPickedFmObject,secondPickedFmObject);
       break;
 
     case FuiModes::MAKEGEAR_MODE:
       if (firstPickedFmObject && secondPickedFmObject)
       {
         FpPM::vpmSetUndoPoint("Gear");
-        Fedem::createGear(firstPickedFmObject,secondPickedFmObject);
+        obj = Fedem::createGear(firstPickedFmObject,secondPickedFmObject);
       }
       break;
 
@@ -421,7 +422,7 @@ namespace
       if (firstPickedFmObject && secondPickedFmObject)
       {
         FpPM::vpmSetUndoPoint("Rack-and-pinion");
-        Fedem::createRackPinion(firstPickedFmObject,secondPickedFmObject);
+        obj = Fedem::createRackPinion(firstPickedFmObject,secondPickedFmObject);
       }
       break;
 
@@ -430,6 +431,7 @@ namespace
     }
 
     FapEventManager::permUnselectAll();
+    if (obj) FapEventManager::permSelect(obj);
   }
 }
 
@@ -921,7 +923,7 @@ void FdDB::updateMode()
   FuiModes functions will manage setting the mode and state variables.
 */
 
-void FdDB::cancel()
+void FdDB::cancel(bool doUnselect)
 {
   switch (FuiModes::getMode())
     {
@@ -957,7 +959,8 @@ void FdDB::cancel()
     case FuiModes::MAKERIGIDJOINT_MODE:
     case FuiModes::MAKESTICKER_MODE:
     case FuiModes::COMPICKPOINT_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(onePickCreateEventCB);
       firstPickedFmObject = NULL;
       firstCreateDirection = negZaxis;
@@ -972,7 +975,8 @@ void FdDB::cancel()
     case FuiModes::MAKEFREEJOINTBETWEENTRIADS_MODE:
     case FuiModes::MAKECYLJOINT_MODE:
     case FuiModes::MAKEPRISMJOINT_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(twoPickCreateEventCB);
       firstPickedFmObject = NULL;
       firstCreateDirection = negZaxis;
@@ -985,7 +989,8 @@ void FdDB::cancel()
 
     case FuiModes::MAKECYLJOINTBETWEENTRIADS_MODE:
     case FuiModes::MAKEPRISMJOINTBETWEENTRIADS_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(threePickCreateEventCB);
       firstPickedFmObject = NULL;
       firstCreateDirection = negZaxis;
@@ -999,7 +1004,8 @@ void FdDB::cancel()
       break;
 
     case FuiModes::MAKECAMJOINT_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(makeCamJointEventCB);
       firstPickedFmObject = NULL;
       firstCreateDirection = negZaxis;
@@ -1012,25 +1018,29 @@ void FdDB::cancel()
 
     case FuiModes::MAKEGEAR_MODE:
     case FuiModes::MAKERACKPIN_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(createHPEventCB);
       firstPickedFmObject = NULL;
       secondPickedFmObject = NULL;
       break;
 
     case FuiModes::MAKESIMPLESENSOR_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(createSimpleSensorEventCB);
       break;
 
     case FuiModes::MAKETIRE_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(createTireEventCB);
       break;
 
     case FuiModes::MAKERELATIVESENSOR_MODE:
     case FuiModes::MAKEANGLESENSOR_MODE:
-      FapEventManager::permUnselectAll();
+      if (doUnselect)
+        FapEventManager::permUnselectAll();
       FdEvent::removeEventCB(createRelativeSensorEventCB);
       break;
 

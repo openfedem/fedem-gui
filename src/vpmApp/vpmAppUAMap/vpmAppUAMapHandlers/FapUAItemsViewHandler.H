@@ -35,7 +35,6 @@ public:
   const char* getTypeIDName() const { return "FapUAItemsViewHandler"; }
 
   // Functionality
-  void setHasApplIndependentSelection(bool h) { hasApplIndependentSelection = h; }
   void setEnsureItemVisibleOnPermSelection(bool v) { ensureItemVisibleOnPermSelection = v; }
 
   virtual void updateSession() {}

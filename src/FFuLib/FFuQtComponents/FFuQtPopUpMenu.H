@@ -43,7 +43,6 @@ class FFuQtAction : public QObject
 
 public:
   FFuQtAction(FFuPopUpMenu* m, FFuaCmdItem* i) : menu(m), item(i) {}
-  virtual ~FFuQtAction() {}
 
 private slots:
   void activated();
@@ -51,7 +50,7 @@ private slots:
 };
 
 
-class FFuQtPopUpMenu : public QMenu, public FFuPopUpMenu,
+class FFuQtPopUpMenu : public QMenu, virtual public FFuPopUpMenu,
                        public FFuQtMenuBase, public FFuQtComponentBase
 {
   Q_OBJECT
@@ -65,12 +64,13 @@ public:
   FFuQtPopUpMenu(QWidget* parent = NULL);
   virtual ~FFuQtPopUpMenu() { for (FFuQtAction* a : myActions) delete a; }
 
-  virtual FFuaCmdItem* executeAtCursorPos();
+  virtual FFuaCmdItem* executeAtCursorPos(bool findCmd);
 
-  virtual bool isMenuEmpty() const;
+private:
+  FFuaCmdItem* findCmdItem(QAction* action) const;
 
 protected:
-  virtual int  basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu);
+  virtual int  basicNewItem(FFuaCmdItem* item, FFuMenuBase* menu);
   virtual void basicDeleteItems();
   virtual void insertSeparator();
   virtual void setItemSensitivity(int id, bool sensitive);

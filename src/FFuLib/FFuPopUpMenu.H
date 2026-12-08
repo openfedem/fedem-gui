@@ -14,10 +14,7 @@
 class FFuPopUpMenu : virtual public FFuMenuBase
 {
 public:
-  FFuPopUpMenu() {}
-  virtual ~FFuPopUpMenu() {}
-
-  virtual FFuaCmdItem* executeAtCursorPos() = 0;
+  virtual FFuaCmdItem* executeAtCursorPos(bool findCmd = false) = 0;
 };
 
 #endif

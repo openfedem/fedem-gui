@@ -293,53 +293,53 @@ FFuaUICommands* FapUASimModelListView::getCommands()
 
   // Build menus
 
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_viewCtrl_zoomTo"));
-  cmds->popUpMenu.push_back(NULL);
+  cmds->add("cmdId_viewCtrl_zoomTo");
+  cmds->add(NULL);
 
-  cmds->popUpMenu.push_back(&this->createHeader);
+  cmds->addHeader(&this->createHeader);
 
-  this->createHeader.push_back(&this->createSpringFunctionHeader);
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprTransStiff"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprTransForce"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprRotStiff"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SprRotTorque"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SpringCharTrans"));
-  this->createSpringFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_SpringCharRot"));
+  this->createHeader.add(&this->createSpringFunctionHeader);
+  this->createSpringFunctionHeader.add("cmdId_function_SprTransStiff");
+  this->createSpringFunctionHeader.add("cmdId_function_SprTransForce");
+  this->createSpringFunctionHeader.add("cmdId_function_SprRotStiff");
+  this->createSpringFunctionHeader.add("cmdId_function_SprRotTorque");
+  this->createSpringFunctionHeader.add("cmdId_function_SpringCharTrans");
+  this->createSpringFunctionHeader.add("cmdId_function_SpringCharRot");
 
-  this->createHeader.push_back(&this->createDamperFunctionHeader);
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaTransCoeff"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaTransForce"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaRotCoeff"));
-  this->createDamperFunctionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DaRotTorque"));
+  this->createHeader.add(&this->createDamperFunctionHeader);
+  this->createDamperFunctionHeader.add("cmdId_function_DaTransCoeff");
+  this->createDamperFunctionHeader.add("cmdId_function_DaTransForce");
+  this->createDamperFunctionHeader.add("cmdId_function_DaRotCoeff");
+  this->createDamperFunctionHeader.add("cmdId_function_DaRotTorque");
 
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(&this->createFrictionHeader);
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_RotFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_TransFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_BearingFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_PrismFriction"));
-  this->createFrictionHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_CamFriction"));
+  this->createHeader.addSeparator();
+  this->createHeader.add(&this->createFrictionHeader);
+  this->createFrictionHeader.add("cmdId_dBCreate_RotFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_TransFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_BearingFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_PrismFriction");
+  this->createFrictionHeader.add("cmdId_dBCreate_CamFriction");
 
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_GeneralFunction"));
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_DriveFile"));
+  this->createHeader.addSeparator();
+  this->createHeader.add("cmdId_function_GeneralFunction");
+  this->createHeader.add("cmdId_function_DriveFile");
   if (FapLicenseManager::hasFeature("FA-TII"))
-    this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_RoadFunction"));
+    this->createHeader.add("cmdId_function_RoadFunction");
   if (FapLicenseManager::hasFeature("FA-WND") || FapLicenseManager::hasFeature("FA-RIS")) {
-    this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_WaveFunction"));
-    this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_CurrFunction"));
+    this->createHeader.add("cmdId_function_WaveFunction");
+    this->createHeader.add("cmdId_function_CurrFunction");
   }
 #ifdef FT_HAS_EXTCTRL
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_external_ctrl_sys"));
+  this->createHeader.addSeparator();
+  this->createHeader.add("cmdId_dBCreate_external_ctrl_sys");
 #endif
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_file_reference"));
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_BeamProperty"));
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_MaterialProperty"));
-  this->createHeader.push_back(NULL);
-  this->createHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_Assembly"));
+  this->createHeader.addSeparator();
+  this->createHeader.add("cmdId_dBCreate_file_reference");
+  this->createHeader.addSeparator();
+  this->createHeader.add("cmdId_dBCreate_BeamProperty");
+  this->createHeader.add("cmdId_dBCreate_MaterialProperty");
+  this->createHeader.addSeparator();
+  this->createHeader.add("cmdId_dBCreate_Assembly");
 
   bool convertable = false, convertableSprDa = false, convertDriveFile = false;
   FapFunctionCmds::getConvertFuncSensitivity(convertable, convertableSprDa, convertDriveFile);
@@ -347,78 +347,78 @@ FFuaUICommands* FapUASimModelListView::getCommands()
   if (convertable) {
     this->convertHeader.clear();
     this->convertHeader.setText("Convert function");
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(&this->convertHeader);
+    cmds->add(NULL);
+    cmds->addHeader(&this->convertHeader);
 
     if (convertableSprDa) {
       this->convertToSpringHeader.clear();
       this->convertToSpringHeader.setText("Spring characteristics");
       this->convertToSpringHeader.setSmallIcon(spring_xpm);
-      this->convertHeader.push_back(&this->convertToSpringHeader);
+      this->convertHeader.add(&this->convertToSpringHeader);
 
       this->convertToDamperHeader.clear();
       this->convertToDamperHeader.setText("Damper characteristics");
       this->convertToDamperHeader.setSmallIcon(damper_xpm);
-      this->convertHeader.push_back(&this->convertToDamperHeader);
+      this->convertHeader.add(&this->convertToDamperHeader);
 
-      this->convertToSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertSprTransStiff"));
-      this->convertToSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertSprTransForce"));
-      this->convertToSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertSprRotStiff"));
-      this->convertToSpringHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertSprRotTorque"));
+      this->convertToSpringHeader.add("cmdId_function_ConvertSprTransStiff");
+      this->convertToSpringHeader.add("cmdId_function_ConvertSprTransForce");
+      this->convertToSpringHeader.add("cmdId_function_ConvertSprRotStiff");
+      this->convertToSpringHeader.add("cmdId_function_ConvertSprRotTorque");
 
-      this->convertToDamperHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertDaTransCoeff"));
-      this->convertToDamperHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertDaTransForce"));
-      this->convertToDamperHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertDaRotCoeff"));
-      this->convertToDamperHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertDaRotTorque"));
+      this->convertToDamperHeader.add("cmdId_function_ConvertDaTransCoeff");
+      this->convertToDamperHeader.add("cmdId_function_ConvertDaTransForce");
+      this->convertToDamperHeader.add("cmdId_function_ConvertDaRotCoeff");
+      this->convertToDamperHeader.add("cmdId_function_ConvertDaRotTorque");
     }
-    this->convertHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertGeneralFunction"));
+    this->convertHeader.add("cmdId_function_ConvertGeneralFunction");
     if (convertDriveFile)
-      this->convertHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertDriveFile"));
+      this->convertHeader.add("cmdId_function_ConvertDriveFile");
     if (FapLicenseManager::hasFeature("FA-TII"))
-      this->convertHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_function_ConvertRoadFunction"));
+      this->convertHeader.add("cmdId_function_ConvertRoadFunction");
   }
 
   if (FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID()))
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_file_loadLink"));
+    cmds->add("cmdId_file_loadLink");
 
   if (FapEventManager::isObjectOfTypeSelected(FmLink::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmElementGroupProxy::getClassTypeID())) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_LinkSelection_hide"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_LinkSelection_show"));
+    cmds->add(NULL);
+    cmds->add("cmdId_LinkSelection_hide");
+    cmds->add("cmdId_LinkSelection_show");
   }
   if (FapEventManager::isObjectOfTypeSelected(FmStructPropertyBase::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmEngine::getClassTypeID()))
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copyObject"));
+    cmds->add("cmdId_edit_copyObject");
   if (FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID()))
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copySubassembly"));
+    cmds->add("cmdId_edit_copySubassembly");
   if (FapEventManager::isObjectOfTypeSelected(FmPart::getClassTypeID())) {
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_copyLink"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_mergeParts"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_file_changeLink"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportLink"));
+    cmds->add("cmdId_edit_copyLink");
+    cmds->add("cmdId_edit_mergeParts");
+    cmds->add("cmdId_file_changeLink");
+    cmds->add("cmdId_export_exportLink");
   }
   if (FapEventManager::isObjectOfTypeSelected(FmBeam::getClassTypeID()))
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_splitBeam"));
+    cmds->add("cmdId_edit_splitBeam");
   if (FapEventManager::isObjectOfTypeSelected(FmCamJoint::getClassTypeID()))
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_orientCam"));
+    cmds->add("cmdId_edit_orientCam");
   if (FapEventManager::isObjectOfTypeSelected(FmPart::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmElementGroupProxy::getClassTypeID())) {
 
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_StrainCoat_selection"));
+    cmds->add("cmdId_StrainCoat_selection");
 
-    cmds->popUpMenu.push_back(NULL);
+    cmds->add(NULL);
 
-    cmds->popUpMenu.push_back(&this->solveHeader);
+    cmds->addHeader(&this->solveHeader);
 
     this->solveHeader.clear();
     this->solveHeader.setText("Solve");
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveLink"));
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_reduceLink"));
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStressOnLink"));
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveModesOnLink"));
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveRosetteOnLink"));
-    this->solveHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_solve_solveStrainCoatOnLink"));
+    this->solveHeader.add("cmdId_solve_solveLink");
+    this->solveHeader.add("cmdId_solve_reduceLink");
+    this->solveHeader.add("cmdId_solve_solveStressOnLink");
+    this->solveHeader.add("cmdId_solve_solveModesOnLink");
+    this->solveHeader.add("cmdId_solve_solveRosetteOnLink");
+    this->solveHeader.add("cmdId_solve_solveStrainCoatOnLink");
   }
 
   if (FapLicenseManager::hasFeature("FA-WND")) {
@@ -426,53 +426,53 @@ FFuaUICommands* FapUASimModelListView::getCommands()
     if (FapEventManager::isObjectOfTypeSelected(FmBeam::getClassTypeID()) ||
 	FapEventManager::isObjectOfTypeSelected(FmTriad::getClassTypeID())) {
 
-      cmds->popUpMenu.push_back(NULL);
-      cmds->popUpMenu.push_back(&this->resultHeader);
+      cmds->add(NULL);
+      cmds->addHeader(&this->resultHeader);
 
       this->resultHeader.clear();
       this->resultHeader.setText("Result");
-      this->resultHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_beamForceGraph"));
+      this->resultHeader.add("cmdId_dBCreate_beamForceGraph");
     }
     if (isObjectOfTypeSelected(FmBladeDesign(true)))
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_bladeDefinition"));
+      cmds->add("cmdId_tools_bladeDefinition");
 
     if (isObjectOfTypeSelected(FmTurbine(false,true)))
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createTurbineAssembly"));
+      cmds->add("cmdId_tools_createTurbineAssembly");
 
     if (isObjectOfTypeSelected(FmTower(true)))
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createTurbineTower"));
+      cmds->add("cmdId_tools_createTurbineTower");
   }
 
   if (FapLicenseManager::hasFeature("FA-RIS"))
     if (isObjectOfTypeSelected(FmRiser(true)) || isObjectOfTypeSelected(FmSoilPile(true)))
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_createBeamstringPair"));
+      cmds->add("cmdId_tools_createBeamstringPair");
 
   FmRingStart* seHead = FmDB::getHead(FmSimulationEvent::getClassTypeID());
   if (FapEventManager::isTmpSelected(seHead) || FapEventManager::isPermSelected(seHead)) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_eventDefinition"));
+    cmds->add(NULL);
+    cmds->add("cmdId_tools_eventDefinition");
   }
 
   if (FapEventManager::isObjectOfTypeSelected(FmSimulationModelBase::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID())) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_tools_objectBrowser"));
+    cmds->add(NULL);
+    cmds->add("cmdId_tools_objectBrowser");
   }
 
-  cmds->popUpMenu.push_back(NULL);
+  cmds->add(NULL);
 
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_listView_sortListViewByID"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_listView_sortListViewByName"));
+  cmds->add("cmdId_listView_sortListViewByID");
+  cmds->add("cmdId_listView_sortListViewByName");
 
   if (FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID())) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_SubassemblySelection_show"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_SubassemblySelection_hide"));
+    cmds->add(NULL);
+    cmds->add("cmdId_SubassemblySelection_show");
+    cmds->add("cmdId_SubassemblySelection_hide");
   }
 
   if (FapEventManager::hasTmpSelection() || FapEventManager::hasPermSelection()) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_erase"));
+    cmds->add(NULL);
+    cmds->add("cmdId_edit_erase");
   }
 
   return cmds;

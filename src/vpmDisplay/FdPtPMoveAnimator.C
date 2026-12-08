@@ -11,7 +11,6 @@
 #include "vpmDisplay/FdTriad.H"
 #include "vpmDisplay/FdConverter.H"
 
-#include "vpmDB/FmSticker.H"
 #include "vpmDB/FmFreeJoint.H"
 #include "vpmDB/FmPart.H"
 #include "vpmDB/FmTriad.H"
@@ -217,13 +216,9 @@ bool FdPtPMoveAnimator::update()
     if (baseMatrix)
       baseMatrix->multVecMatrix(newGlobStickPoint,newGlobStickPoint);
 
-    // Place sticker at new point, and add it:
-    FmSticker* sticker = new FmSticker;
-    sticker->placeAtPoint(FdConverter::toFaVec3(newGlobStickPoint));
-    ((FmIsPositionedBase*)(objectToMove->getFmOwner()))->addSticker(sticker);
-
-    // Make it visible:
-    sticker->getFdPointer()->updateFdAll();
+    // Now add a sticker at the new point:
+    FaVec3 stickerPos = FdConverter::toFaVec3(newGlobStickPoint);
+    ((FmIsPositionedBase*)(objectToMove->getFmOwner()))->addSticker(stickerPos);
   }
 
   return true;

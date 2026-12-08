@@ -52,7 +52,6 @@ public:
   virtual FFuListViewItem* getFirstChildItem() const = 0;
   virtual FFuListViewItem* getLastChildItem() const = 0;
   virtual FFuListViewItem* getNextSiblingItem() const = 0;
-          FFuListViewItem* getPreviousSiblingItem() const;
   virtual int              getNSiblings() const = 0; // with me included
   virtual int              getNChildren() const = 0;
   virtual int              getNColumns() const = 0;
@@ -68,7 +67,7 @@ public:
   bool isSecondLevel() const; // no grandparent but parent
   bool isThirdLevel() const;  // no greatgrandparent but grandparent and parent
 
-  // Toggle, status starts always on UNTOGGLED
+  //! \brief Toggle values, status always starts with UNTOGGLED
   enum ToggleVal { UNTOGGLED, TOGGLED, HALFTOGGLED };
   bool isItemToggleAble() const { return toggleAble > 0; }
   int getToggleValue() const { return toggle; }
@@ -81,7 +80,7 @@ public:
 protected:
   int itemId;
   int toggle;
-  unsigned char toggleAble; // 0, 1 or 3=three-step-toggleble
+  unsigned char toggleAble; //!< 0=no, 1=yes or 3=three-step-toggleble
 };
 
 #endif

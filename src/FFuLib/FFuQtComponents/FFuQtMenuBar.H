@@ -22,19 +22,16 @@
 #include "FFuLib/FFuQtBaseClasses/FFuQtComponentBase.H"
 
 
-class FFuQtMenuBar : public QMenuBar, public FFuMenuBar,
+class FFuQtMenuBar : public QMenuBar, virtual public FFuMenuBar,
                      public FFuQtMenuBase, public FFuQtComponentBase
 {
   Q_OBJECT
 
 public:
   FFuQtMenuBar(QWidget* parent = NULL);
-  virtual ~FFuQtMenuBar() {}
-
-  virtual bool isMenuEmpty() const;
 
 protected:
-  virtual int  basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu);
+  virtual int  basicNewItem(FFuaCmdItem* item, FFuMenuBase* menu);
   virtual void basicDeleteItems();
   virtual void insertSeparator();
 };

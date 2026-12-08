@@ -427,72 +427,72 @@ FFuaUICommands* FapUAResultListView::getCommands()
   bool areGraphsSelected = FapEventManager::isObjectOfTypeSelected(FmGraph::getClassTypeID());
   bool areAnimsSelected  = FapEventManager::isObjectOfTypeSelected(FmAnimation::getClassTypeID());
 
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_showRDBSelector"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_curve"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_graph"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_beamDiagram"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_animation"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_graphGroup"));
+  cmds->add("cmdId_graph_showRDBSelector");
+  cmds->add("cmdId_dBCreate_curve");
+  cmds->add("cmdId_dBCreate_graph");
+  cmds->add("cmdId_dBCreate_beamDiagram");
+  cmds->add("cmdId_dBCreate_animation");
+  cmds->add("cmdId_dBCreate_graphGroup");
 
   if (FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID())) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_enableAutoExport"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_disableAutoExport"));
+    cmds->add(NULL);
+    cmds->add("cmdId_graph_enableAutoExport");
+    cmds->add("cmdId_graph_disableAutoExport");
   }
 
   if (areCurvesSelected || areGraphsSelected || areAnimsSelected)
-    cmds->popUpMenu.push_back(NULL);
+    cmds->add(NULL);
 
   if (areCurvesSelected || areGraphsSelected) {
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_show"));
+    cmds->add("cmdId_graph_show");
     if (FFpSNCurveLib::allocated())
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_showRDBMEFatigue"));
+      cmds->add("cmdId_graph_showRDBMEFatigue");
   }
 
   if (areAnimsSelected) {
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_animation_show"));
+    cmds->add("cmdId_animation_show");
     if (FapLicenseManager::hasFeature("FA-VTF"))
-      cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportVTF"));
+      cmds->add("cmdId_export_exportVTF");
   }
 
   if (areCurvesSelected) {
-    cmds->popUpMenu.push_back(NULL);
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_editXAxis"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_editYAxis"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_repeatCurveForAll"));
-    cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_graph_repeatCurveForSome"));
+    cmds->add(NULL);
+    cmds->add("cmdId_graph_editXAxis");
+    cmds->add("cmdId_graph_editYAxis");
+    cmds->add("cmdId_graph_repeatCurveForAll");
+    cmds->add("cmdId_graph_repeatCurveForSome");
   }
 
-  cmds->popUpMenu.push_back(NULL);
+  cmds->add(NULL);
 
-  cmds->popUpMenu.push_back(&this->importItemHeader);
-  this->importItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_importedCurve"));
-  this->importItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_dBCreate_importedGraph"));
+  cmds->addHeader(&this->importItemHeader);
+  this->importItemHeader.add("cmdId_dBCreate_importedCurve");
+  this->importItemHeader.add("cmdId_dBCreate_importedGraph");
 
   if (areGraphsSelected || areCurvesSelected) {
-    cmds->popUpMenu.push_back(&this->exportItemHeader);
-    this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportCurves"));
-    this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportGraphs"));
-    this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_exportGraph"));
+    cmds->addHeader(&this->exportItemHeader);
+    this->exportItemHeader.add("cmdId_export_exportCurves");
+    this->exportItemHeader.add("cmdId_export_exportGraphs");
+    this->exportItemHeader.add("cmdId_export_exportGraph");
   }
   if (areGraphsSelected)
-    this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_graphStatistics"));
+    this->exportItemHeader.add("cmdId_export_graphStatistics");
 
   if (areGraphsSelected || areCurvesSelected)
     if (FFpSNCurveLib::allocated() && FapLicenseManager::hasFeature("FA-SEV"))
-      this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_curveFatigue"));
+      this->exportItemHeader.add("cmdId_export_curveFatigue");
 
   if (FapEventManager::isObjectOfTypeSelected(FmPipeStringDataExporter::getClassTypeID())) {
-    cmds->popUpMenu.push_back(&this->exportItemHeader);
-    this->exportItemHeader.push_back(FFuaCmdItem::getCmdItem("cmdId_export_pipeStringWear"));
+    cmds->addHeader(&this->exportItemHeader);
+    this->exportItemHeader.add("cmdId_export_pipeStringWear");
   }
 
-  cmds->popUpMenu.push_back(NULL);
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_listView_sortListViewByID"));
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_listView_sortListViewByName"));
+  cmds->add(NULL);
+  cmds->add("cmdId_listView_sortListViewByID");
+  cmds->add("cmdId_listView_sortListViewByName");
 
-  cmds->popUpMenu.push_back(NULL);
-  cmds->popUpMenu.push_back(FFuaCmdItem::getCmdItem("cmdId_edit_erase"));
+  cmds->add(NULL);
+  cmds->add("cmdId_edit_erase");
 
   return cmds;
 }

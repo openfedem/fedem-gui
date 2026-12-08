@@ -16,7 +16,6 @@
 #include <QMenu>
 
 #include "FFuLib/FFuQtComponents/FFuQtMenuBar.H"
-#include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
 
 
@@ -26,7 +25,7 @@ FFuQtMenuBar::FFuQtMenuBar(QWidget* parent) : QMenuBar(parent)
 }
 
 
-int FFuQtMenuBar::basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu)
+int FFuQtMenuBar::basicNewItem(FFuaCmdItem* item, FFuMenuBase* menu)
 {
   QMenu* qMenu = dynamic_cast<QMenu*>(menu);
   if (!qMenu)
@@ -46,12 +45,6 @@ int FFuQtMenuBar::basicNewItem(FFuaCmdItem* item, FFuPopUpMenu* menu)
 void FFuQtMenuBar::basicDeleteItems()
 {
   this->clear();
-}
-
-
-bool FFuQtMenuBar::isMenuEmpty() const
-{
-  return this->actions().isEmpty();
 }
 
 

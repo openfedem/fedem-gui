@@ -71,7 +71,7 @@ namespace FuiModes
   void notifyCreatePointChange();
 
   void done();
-  void cancel();
+  void cancel(bool done = false);
 
   void setTip(const char* tip = NULL);
 };
