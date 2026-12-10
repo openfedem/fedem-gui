@@ -19,6 +19,7 @@
 #include "vpmApp/vpmAppProcess/FapSimEventHandler.H"
 #include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
 
+#include "vpmDB/FmFileSys.H"
 #include "vpmDB/FmDB.H"
 #include "vpmDB/FmBeam.H"
 #include "vpmDB/FmPart.H"
@@ -48,7 +49,6 @@ class FuiGraphView {};
 #include "FFpLib/FFpCurveData/FFpGraph.H"
 #endif
 #include "vpmPM/FpPM.H"
-#include "vpmPM/FpFileSys.H"
 #include "vpmPM/FpModelRDBHandler.H"
 #include "vpmPM/FpRDBExtractorManager.H"
 #ifdef USE_INVENTOR
@@ -85,16 +85,24 @@ class FuiGraphView {};
 #endif
 #endif
 
-namespace Fap {
-#ifdef FT_HAS_ZLIB
+namespace Fap
+{
   //! \brief Utility to create a zip archive from a list of files.
-  bool make_zip(const std::string& zipName, const Strings& fileNames);
+  bool make_zip(const std::string& zipName, const Strings& fileNames)
+#ifdef FT_HAS_ZLIB
+  ;
 #else
-  bool make_zip(const std::string&, const Strings&) { return false; }
+  {
+    std::cerr <<" *** make_zip("<< zipName <<","<< fileNames.size()
+              <<"): Built without zlib, no zip-file created."<< std::endl;
+    return false;
+  }
 #endif
 }
 
-namespace {
+namespace
+{
+  //! \brief Struct used for object comparison in std::set and std::map.
   struct idSort
   {
     bool operator()(const FmBase* fm1, const FmBase* fm2) const
@@ -103,12 +111,14 @@ namespace {
     }
   };
 
+  //! \brief Helper launching a save file dialog.
   FFuFileDialog* saveFile(const char* title = NULL)
   {
     return FFuFileDialog::create(FmDB::getMechanismObject()->getAbsModelFilePath(),
                                  title, FFuFileDialog::FFU_SAVE_FILE, true);
   }
 
+  //! \brief Helper writing some metadata to a file stream (for curve export).
   void writeMetaData(std::ostream& os, const std::string& fileName)
   {
     os <<"# Fedem version: "<< FFaAppInfo::getVersion()
@@ -268,12 +278,11 @@ void FapExportCmds::exportObject()
   std::string message;
   bool written = false;
 
-  if (part)
-    // write part data
+  if (part) // write part data
     written = part->exportPart(fileName);
 #ifdef FT_HAS_GRAPHVIEW
-  else if (curve) {
-    // write curve data
+  else if (curve) // write curve data
+  {
     FapGraphDataMap graphDataMap({curve},message);
     FFpGraph        graphData(graphDataMap.getFFpCurve(curve));
 
@@ -286,8 +295,8 @@ void FapExportCmds::exportObject()
 				   FmDB::getMechanismObject()->getModelFileName(),
 				   message);
   }
-  else if (graph) {
-    // write graph data
+  else if (graph) // write graph data
+  {
     std::vector<FmCurveSet*> curves;
     graph->getCurveSets(curves,true);
     written = FapExportCmds::exportGraph(curves, fileName, fileFormat, message);
@@ -538,7 +547,7 @@ std::string FapExportCmds::autoExportCurves(const std::string& exportPath,
 	FapExportCmds::exportGraph(exportedCurves,path,format%10,message);
 	ListUI <<"\n";
       }
-      else if (FpFileSys::verifyDirectory(path))
+      else if (FmFileSys::verifyDirectory(path))
       {
 	ListUI <<"\n===> Exporting curves to "<< path <<"\n";
 	FapExportCmds::exportCurves(exportedCurves,path,format%10,message);
@@ -722,14 +731,16 @@ void FapExportCmds::exportMultGraphs(const std::vector<FmCurveSet*>& curves,
   std::string wnd("SESAM Wind File");
   const int GRAPH_SESAM = FFpGraph::RPC_BIG_ENDIAN+1;
 
-  if (onlyOneGraph) {
+  if (onlyOneGraph)
+  {
     aDialog = saveFile("Save graph as");
     aDialog->addFilter(asc, ascExts, true, FFpGraph::ASCII);
     aDialog->addFilter(rpc, rpcExts, false, FFpGraph__RPC);
     aDialog->addFilter(wnd, "wind", false, GRAPH_SESAM);
     aDialog->addUserToggle("noHeader", "Exclude header", false);
   }
-  else {
+  else
+  {
     aDialog = FFuFileDialog::create(FmDB::getMechanismObject()->getAbsModelFilePath(),
                                     "Save graphs to directory", FFuFileDialog::FFU_DIRECTORY);
     ascExts.insert(ascExts.end(), rpcExts.begin(), rpcExts.end());
@@ -745,7 +756,8 @@ void FapExportCmds::exportMultGraphs(const std::vector<FmCurveSet*>& curves,
   aDialog->remember("GraphCurve");
 
   Strings dirPath = aDialog->execute();
-  if (dirPath.empty()) {
+  if (dirPath.empty())
+  {
     delete aDialog;
     return;
   }
@@ -756,10 +768,12 @@ void FapExportCmds::exportMultGraphs(const std::vector<FmCurveSet*>& curves,
   bool noHeader = aDialog->getUserToggleSet("noHeader");
   bool windFile = false;
   if (onlyOneGraph)
+  {
     if (aDialog->getSelectedFilter() != GRAPH_SESAM)
       format = aDialog->getSelectedFilter();
     else
       windFile = true;
+  }
   else if (aDialog->getSelectedUserOption("Format") == wnd)
     windFile = true;
   else if (aDialog->getSelectedUserOption("Format") == rpc)
@@ -773,11 +787,10 @@ void FapExportCmds::exportMultGraphs(const std::vector<FmCurveSet*>& curves,
     graph->getCurveSets(graphMap[graph],true);
 
   // Append selected curves if not already included through the selected graphs
-  for (FmCurveSet* curve : curves) {
-    std::vector<FmCurveSet*>& expCurves = graphMap[curve->getOwnerGraph()];
-    if (std::find(expCurves.begin(),expCurves.end(),curve) == expCurves.end())
+  for (FmCurveSet* curve : curves)
+    if (std::vector<FmCurveSet*>& expCurves = graphMap[curve->getOwnerGraph()];
+        std::find(expCurves.begin(),expCurves.end(),curve) == expCurves.end())
       expCurves.push_back(curve);
-  }
 
   std::string message;
   if (onlyOneGraph)
@@ -808,7 +821,8 @@ void FapExportCmds::exportMultGraphs(const std::vector<FmCurveSet*>& curves,
 	     <<"] exported to "<< fileName <<"\n";
   }
 
-  if (!message.empty()) {
+  if (!message.empty())
+  {
     ListUI << message <<"\n";
     FFaMsg::dialog(message,FFaMsg::ERROR);
   }
@@ -838,7 +852,8 @@ bool FapExportCmds::exportGraph(const std::vector<FmCurveSet*>& curves,
   curveDescr.reserve(curves.size());
   curveName.reserve(curves.size());
 
-  for (FmCurveSet* curve : curves) {
+  for (FmCurveSet* curve : curves)
+  {
     graphData.addCurve(graphDataMap.getFFpCurve(curve));
     curveDescr.push_back(curve->getUserDescription());
     curveName.push_back(FFaFilePath::distillName(curveDescr.back()));
@@ -1088,7 +1103,8 @@ void FapExportCmds::exportView()
   FuiGraphView* graphview;
 
   // filters
-  if ((mod = FapCmdsBase::getActiveModeller())) {
+  if ((mod = FapCmdsBase::getActiveModeller()))
+  {
     aDialog->remember("modExport");
     aDialog->addFilter("2D RGB Snapshot","rgb");
     aDialog->addFilter("2D JPEG Snapshot","jpeg");
@@ -1096,12 +1112,14 @@ void FapExportCmds::exportView()
     aDialog->addFilter("2D PNG Snapshot","png");
     aDialog->addFilter("3D Inventor Snapshot","iv");
   }
-  else if ((ctrl = FapCmdsBase::getActiveCtrlModeller())) {
+  else if ((ctrl = FapCmdsBase::getActiveCtrlModeller()))
+  {
     aDialog->remember("ctrlExport");
     aDialog->addFilter("2D RGB Snapshot","rgb");
     aDialog->addFilter("3D Inventor Snapshot","iv");
   }
-  else if ((graphview = FapCmdsBase::getActiveGraphView())) {
+  else if ((graphview = FapCmdsBase::getActiveGraphView()))
+  {
     aDialog->remember("graphExport");
     aDialog->addFilter("PNG Image","png");
     aDialog->addFilter("BMP Image","bmp");
@@ -1117,7 +1135,8 @@ void FapExportCmds::exportView()
 
   // write
   bool written = false;
-  if (mod) {
+  if (mod)
+  {
 #ifdef USE_INVENTOR
     if (FFaFilePath::isExtension(fileName,"rgb"))
       written = FdDB::exportRGB(fileName.c_str());
@@ -1131,10 +1150,10 @@ void FapExportCmds::exportView()
       written = FdDB::exportIV(fileName.c_str());
 #endif
   }
-  else if (ctrl) {
+  else if (ctrl)
     ListUI <<"  -> Export of Control System view is not implemented yet.\n";
-  }
-  else if (graphview) {
+  else if (graphview)
+  {
 #ifdef FT_HAS_GRAPHVIEW
     if (FFaFilePath::isExtension(fileName,"png"))
       written = graphview->saveAsImage(fileName,"PNG");
@@ -1461,132 +1480,125 @@ static bool write_app_json(const std::string& fName,
 }
 
 
-/*!
-  Static helper that creates a zipped archive of specified folder.
-*/
-
-static bool make_zip (const std::string& folderPath, bool eraseIt = true,
-                      const std::string& suffix = "zip")
+namespace
 {
-  // Collect all file names recursively
-  Strings fileNames;
-  if (!FmFileSys::getFiles(fileNames, folderPath, NULL, true))
-    return false;
-
-  // Remove the path making all file names relative to folderPath
-  size_t npath = folderPath.size();
-  for (std::string& fName : fileNames)
-    fName.erase(0,npath+1);
-
-  // Temporarily change working directory such that zip works
-  // using relative path names
-  char* oldwd = getcwd(NULL,128);
-  if (chdir(folderPath.c_str()) < 0)
+  //! Helper for creating a zipped archive of specified folder.
+  bool make_zip (const std::string& folderPath, bool eraseIt = true,
+                 const std::string& suffix = "zip")
   {
-    perror(folderPath.c_str());
-    free(oldwd);
-    return false;
-  }
+    // Collect all file names recursively
+    Strings fileNames;
+    if (!FmFileSys::getFiles(fileNames,folderPath,NULL,true))
+      return false;
 
-  // Create the zip file
-  std::string zipFile = folderPath + "."+ suffix;
-  bool ok = Fap::make_zip(zipFile, fileNames);
-  if (ok)
-  {
-    ListUI <<"  -> Model exported to "<< zipFile <<" with content:";
-    for (const std::string& file : fileNames)
-      ListUI <<"\n     "<< file;
-    ListUI <<"\n";
-  }
+    // Remove the path making all file names relative to folderPath
+    size_t npath = folderPath.size();
+    for (std::string& fName : fileNames)
+      fName.erase(0,npath+1);
 
-  // Clean up
-  if (oldwd && chdir(oldwd) < 0)
-    perror(oldwd);
-  if (ok && eraseIt)
-    FmFileSys::removeDir(folderPath);
-  free(oldwd);
-  return ok;
-}
-
-
-/*!
-  Static helper that checks the validity of an app path.
-*/
-
-static std::string get_app_path (const std::string& fileName, const std::string& prg)
-{
-  if (fileName.empty())
-  {
-    std::cerr <<" *** FapExportCmds::"<< prg <<"(): Empty file name"<< std::endl;
-    return fileName;
-  }
-
-  std::string appPath = FFaFilePath::getBaseName(fileName);
-  FFaFilePath::makeItAbsolute(appPath, FmDB::getMechanismObject()->getAbsModelFilePath());
-  if (FpFileSys::verifyDirectory(FFaFilePath::checkName(appPath), false))
-  {
-    // Directory exists, make sure it is empty
-    Strings deadFiles;
-    if (FmFileSys::getFiles(deadFiles, appPath, NULL, true))
+    // Temporarily change working directory such that zip works
+    // using relative path names
+    char* oldwd = getcwd(NULL,128);
+    if (chdir(folderPath.c_str()) < 0)
     {
-      std::cerr <<" *** FapExportCmds::"<< prg <<"(): Directory "<< appPath
-                <<" already contain the files:";
-      for (const std::string& file : deadFiles)
-        std::cerr <<"\n     "<< FFaFilePath::getRelativeFilename(appPath,file);
-      std::cerr << std::endl;
+      perror(folderPath.c_str());
+      free(oldwd);
+      return false;
+    }
+
+    // Create the zip file
+    std::string zipFile = folderPath + "."+ suffix;
+    FFaMsg::pushStatus("Making zip-file "+ zipFile);
+    bool ok = Fap::make_zip(zipFile, fileNames);
+    if (ok)
+    {
+      ListUI <<"  -> Model exported to "<< zipFile <<" with content:";
+      for (const std::string& file : fileNames)
+        ListUI <<"\n     "<< file;
+      ListUI <<"\n";
+    }
+
+    // Clean up
+    if (oldwd && chdir(oldwd) < 0)
+      perror(oldwd);
+    if (ok && eraseIt)
+      FmFileSys::removeDir(folderPath);
+    free(oldwd);
+    FFaMsg::popStatus();
+    return ok;
+  }
+
+  //! Helper for checking the validity of an app path.
+  std::string get_app_path (const std::string& fileName, const std::string& prg)
+  {
+    if (fileName.empty())
+    {
+      std::cerr <<" *** FapExportCmds::"<< prg
+                <<"(): Empty file name"<< std::endl;
+      return fileName;
+    }
+
+    std::string appPath = FFaFilePath::getBaseName(fileName);
+    FmMechanism* myMech = FmDB::getMechanismObject();
+    FFaFilePath::makeItAbsolute(appPath, myMech->getAbsModelFilePath());
+    if (FmFileSys::verifyDirectory(FFaFilePath::checkName(appPath),false))
+    {
+      // Directory exists, make sure it is empty
+      if (Strings deadFiles; FmFileSys::getFiles(deadFiles,appPath,NULL,true))
+      {
+        std::cerr <<" *** FapExportCmds::"<< prg
+                  <<"(): Directory "<< appPath <<" already contain the files:";
+        for (const std::string& fn : deadFiles)
+          std::cerr <<"\n     "<< FFaFilePath::getRelativeFilename(appPath,fn);
+        std::cerr << std::endl;
+        appPath.clear();
+      }
+    }
+    else if (!FmFileSys::verifyDirectory(appPath,true))
+    {
+      std::cerr <<" *** FapExportCmds::"<< prg
+                <<"(): Failed to create directory "<< appPath << std::endl;
       appPath.clear();
     }
-  }
-  else if (!FpFileSys::verifyDirectory(appPath, true))
-  {
-    std::cerr <<" *** FapExportCmds::"<< prg <<"(): Failed to create directory "
-              << appPath << std::endl;
-    appPath.clear();
+
+    FFaMsg::list(" *** Failed to export "+ fileName +
+                 "\n     Check console window for error messages.\n", true);
+    return appPath;
   }
 
-  return appPath;
-}
-
-
-/*!
-  static helper removing all frs-output options.
-*/
-
-static void remove_all_frs_output (std::string& options,
-                                   std::map<FmIsPlottedBase*,BoolVec>& saveVars)
-{
-  if (!options.empty())
+  //! Helper removing all frs-output options.
+  void remove_all_frs_output (std::string& options,
+                              std::map<FmIsPlottedBase*,BoolVec>& saveVars)
   {
-    size_t ipos = options.find("-all");
-    while (ipos < options.size())
-    {
-      size_t ip = ipos;
-      while (ip > 0 && isspace(options[ip-1])) --ip;
-      options.erase(ip,options.find_first_of(' ',ipos));
-      ipos = options.find("-all");
-    }
-  }
+    if (!options.empty())
+      for (size_t ipos = options.find("-all");
+           ipos < options.size();
+           ipos = options.find("-all"))
+      {
+        size_t ip = ipos;
+        while (ip > 0 && isspace(options[ip-1])) --ip;
+        options.erase(ip,options.find_first_of(' ',ipos));
+      }
 
-  if (options.empty())
-    options.assign("-allPrimaryVars-");
-  else if (options.find("-allPrimaryVars-") == std::string::npos)
-    options.insert(0,"-allPrimaryVars- ");
+    if (options.empty())
+      options.assign("-allPrimaryVars-");
+    else if (options.find("-allPrimaryVars-") == std::string::npos)
+      options.insert(0,"-allPrimaryVars- ");
 
-  if (options.find("-noBeamForces") == std::string::npos)
-    if (FmDB::getObjectCount(FmBeam::getClassTypeID()) > 0)
-      options.append(" -noBeamForces");
+    if (options.find("-noBeamForces") == std::string::npos)
+      if (FmDB::getObjectCount(FmBeam::getClassTypeID()) > 0)
+        options.append(" -noBeamForces");
 
-  // Switch off all output toggles
-  std::vector<FmModelMemberBase*> allObjs;
-  FmDB::getAllOfType(allObjs,FmIsPlottedBase::getClassTypeID());
-  for (FmModelMemberBase* obj : allObjs)
-  {
-    FmIsPlottedBase* plb = static_cast<FmIsPlottedBase*>(obj);
-    if (!plb->mySaveVar.getValue().empty())
-    {
-      saveVars[plb] = plb->mySaveVar.getValue();
-      plb->mySaveVar.setValue({});
-    }
+    // Switch off all output toggles
+    std::vector<FmModelMemberBase*> allObjs;
+    FmDB::getAllOfType(allObjs,FmIsPlottedBase::getClassTypeID());
+    for (FmModelMemberBase* obj : allObjs)
+      if (FmIsPlottedBase* plb = static_cast<FmIsPlottedBase*>(obj);
+          !plb->mySaveVar.getValue().empty())
+      {
+        saveVars[plb] = plb->mySaveVar.getValue();
+        plb->mySaveVar.setValue({});
+      }
   }
 }
 
@@ -1629,7 +1641,7 @@ void FapExportCmds::exportDTSApp(FmModelExpOptions* options)
 
   // Create the fedem configuration file
   std::string confPath = FFaFilePath::appendFileNameToPath(appPath, "config");
-  if (!FpFileSys::verifyDirectory(confPath, true)) return;
+  if (!FmFileSys::verifyDirectory(confPath, true)) return;
   std::ofstream os(FFaFilePath::appendFileNameToPath(confPath, "fmmfedem.json").c_str());
   if (!os) return;
 
@@ -1668,7 +1680,7 @@ void FapExportCmds::exportDTSApp(FmModelExpOptions* options)
   }
 
   std::string libPath = FFaFilePath::appendFileNameToPath(appPath, "lib");
-  if (!FpFileSys::verifyDirectory(libPath, true))
+  if (!FmFileSys::verifyDirectory(libPath, true))
     return;
 
   // Adjust some solver options
@@ -1736,7 +1748,7 @@ void FapExportCmds::exportDTSBatchApp(FmModelExpOptions* options)
 
   // Create config file with visualization setup
   std::string confPath = FFaFilePath::appendFileNameToPath(appPath, "config");
-  if (!FpFileSys::verifyDirectory(confPath, true)) return;
+  if (!FmFileSys::verifyDirectory(confPath, true)) return;
   std::ofstream os(FFaFilePath::appendFileNameToPath(confPath, "visualization.json").c_str());
   if (!os) return;
 
@@ -1789,7 +1801,7 @@ void FapExportCmds::exportDTSBatchApp(FmModelExpOptions* options)
   }
 
   std::string libPath = FFaFilePath::appendFileNameToPath(appPath, "lib");
-  if (!FpFileSys::verifyDirectory(libPath, true))
+  if (!FmFileSys::verifyDirectory(libPath, true))
     return;
 
   // Adjust some solver options
@@ -1851,42 +1863,73 @@ void FapExportCmds::exportDTSBatchApp(FmModelExpOptions* options)
 
 void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
 {
+  static const char* solver_so[] = {
+    "libfedem_solver_core.so",
+    "libfedem_solver_ctrl.so",
+    NULL };
+
+  static const char* solver_dll[] = {
+    "fedem_solver_core.dll",
+    "fedem_solver_ctrl.dll",
+    "libifcoremd.dll",
+    "libifportmd.dll",
+    "libiomp5md.dll",
+    "libmmd.dll",
+    "mkl_avx2.2.dll",
+    "mkl_avx512.2.dll",
+    "mkl_core.2.dll",
+    "mkl_def.2.dll",
+    "mkl_intel_thread.2.dll",
+    "mkl_vml_avx2.2.dll",
+    "mkl_vml_avx512.2.dll",
+    "svml_dispmd.dll",
+    NULL };
+
   std::string appPath = get_app_path(options->fmuFilename.getValue(), "exportFMUApp");
   if (appPath.empty()) return; // Invalid path
 
   std::string resourcesPath = FFaFilePath::appendFileNameToPath(appPath, "resources");
-  if (!FpFileSys::verifyDirectory(resourcesPath, true)) return;
+  if (!FmFileSys::verifyDirectory(resourcesPath, true)) return;
   std::string binariesPath = FFaFilePath::appendFileNameToPath(appPath, "binaries");
-  if (!FpFileSys::verifyDirectory(binariesPath, true)) return;
+  if (!FmFileSys::verifyDirectory(binariesPath, true)) return;
   std::string binariesPathWin = FFaFilePath::appendFileNameToPath(binariesPath, "win64");
-  if (!FpFileSys::verifyDirectory(binariesPathWin, true)) return;
+  if (!FmFileSys::verifyDirectory(binariesPathWin, true)) return;
   std::string binariesPathLin = FFaFilePath::appendFileNameToPath(binariesPath, "linux64");
-  if (!FpFileSys::verifyDirectory(binariesPathLin, true)) return;
+  if (!FmFileSys::verifyDirectory(binariesPathLin, true)) return;
   std::string modelPath = FFaFilePath::appendFileNameToPath(resourcesPath, "model.tmp");
-  if (!FpFileSys::verifyDirectory(modelPath, true)) return;
+  if (!FmFileSys::verifyDirectory(modelPath, true)) return;
 
-  // Copy template files
+  Fui::noUserInputPlease();
+
+  bool ok = true;
   FmMechanism* mech = FmDB::getMechanismObject();
   std::string modelIdentifier = mech->getModelName();
   std::string templPath = FpPM::getFullFedemPath("Templates/cloudsim");
 
-  // Copy shared library. Windows
-  if (!FpFileSys::copyFile(FFaFilePath::appendFileNameToPath(templPath, "fedem_fmu.dll"),
-                           FFaFilePath::appendFileNameToPath(binariesPathWin, modelIdentifier + ".dll")))
+  // Copy the shared libraries
+  FFaMsg::pushStatus("Copying shared object libraries");
+  ok &= FmFileSys::copyFile("fedem_fmu.dll",templPath,binariesPathWin,modelIdentifier+".dll");
+  ok &= FmFileSys::copyFile("libfedem_fmu.so",templPath,binariesPathLin,modelIdentifier+".so");
+  if (options->inclSolverBinary.getValue())
   {
-    std::cerr <<" *** FapExportCmds::exportFMUApp(): Failed to copy "
-              << FFaFilePath::appendFileNameToPath(templPath, "fedem_fmu.dll") << std::endl;
-    perror("                                  ");
+#if defined(win32) || defined(win64)
+    for (const char** lib = solver_dll; *lib; ++lib)
+      ok &= FmFileSys::copyFile(*lib,FFaAppInfo::getProgramPath(),binariesPathWin);
+    for (const char** lib = solver_so; *lib; ++lib)
+      ok &= FmFileSys::copyFile(*lib,templPath,binariesPathLin);
+#else
+    for (const char** lib = solver_so; *lib; ++lib)
+      ok &= FmFileSys::copyFile(*lib,FFaAppInfo::getProgramPath(),binariesPathLin);
+    ListUI <<"\n  ** Windows binaries for the FEDEM solver is not included in the FMU."
+           <<"\n     Use the environment variable FEDEM_SOLVER if running on a Windows host.\n";
+#endif
   }
+  else
+    ListUI <<"\n  => Binaries for the FEDEM solver are not included in the FMU."
+           <<"\n     Use the environment variable FEDEM_SOLVER to point the solver library.\n";
 
-  // Copy shared library. Linux
-  if (!FpFileSys::copyFile(FFaFilePath::appendFileNameToPath(templPath, "libfedem_fmu.so"),
-                           FFaFilePath::appendFileNameToPath(binariesPathLin, modelIdentifier + ".so")))
-  {
-    std::cerr <<" *** FapExportCmds::exportFMUApp(): Failed to copy "
-              << FFaFilePath::appendFileNameToPath(templPath, "libfedem_fmu.so") << std::endl;
-    perror("                                  ");
-  }
+  FFaMsg::popStatus();
+  FFaMsg::pushStatus("Creating FMU definition files");
 
   // Collecting info on input and output functions. Vectors inputs and outputs will contain:
   // <name, description, ExternalFuncId/funcId> for each input and output
@@ -1903,7 +1946,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
         name = "dt_input_" + std::to_string(inputs.size() + 1);
 
       FmfExternalFunction* xf = dynamic_cast<FmfExternalFunction*>(e->getFunction());
-      inputs.push_back(std::make_tuple(name, e->getItemDescr(), xf->channel.getValue()));
+      inputs.emplace_back(name, e->getItemDescr(), xf->channel.getValue());
     }
     else if (e->myOutput.getValue())
     {
@@ -1911,13 +1954,10 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
       if (name.empty())
         name = "dt_output_" + std::to_string(outputs.size() + 1);
 
-      outputs.push_back(std::make_tuple(name, e->getItemDescr(), e->getID()));
+      outputs.emplace_back(name, e->getItemDescr(), e->getID());
     }
 
-  // Write modelDescription.xml
-  std::ofstream os(FFaFilePath::appendFileNameToPath(appPath,"modelDescription.xml"));
-  if (!os) return;
-
+  // Get some metadata
   char generateTime[64];
   time_t currentTime = time(NULL);
   strftime(generateTime,64,"%FT%T",localtime(&currentTime));
@@ -1926,63 +1966,69 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
   for (char& c : descr)
     if (c == '<' || c == '>') c = '_'; // not allowed in xml attribute values
 
-  os <<"<?xml version=\"1.0\"?>\n"
-     <<"<fmiModelDescription fmiVersion=\"2.0\" generationDateAndTime=\""<< generateTime
-     <<"\" generationTool=\"FEDEM FMU Exporter\" guid=\""<< id
-     <<"\" modelName=\""<< modelIdentifier
-     <<"\" description=\""<< descr <<"\">\n";
+  // Write modelDescription.xml
+  if (std::ofstream os(FFaFilePath::appendFileNameToPath(appPath,"modelDescription.xml")); os)
+  {
+    os <<"<?xml version=\"1.0\"?>\n"
+       <<"<fmiModelDescription fmiVersion=\""<< options->fmiVersion.getValue()
+       <<"\" generationDateAndTime=\""<< generateTime
+       <<"\" generationTool=\"FEDEM FMU Exporter\" guid=\""<< id
+       <<"\" modelName=\""<< modelIdentifier
+       <<"\" description=\""<< descr <<"\">\n";
 
-  os <<"\t<CoSimulation canGetAndSetFMUstate=\"false\" canHandleVariableCommunicationStepSize=\"false\""
-     <<" canInterpolateInputs=\"false\" modelIdentifier=\""<< modelIdentifier <<"\"/>\n";
-  os <<"\t<LogCategories>\n"
-     <<"\t\t<Category name=\"logAll\"/>\n"
-     <<"\t</LogCategories>\n";
+    os <<"\t<CoSimulation canGetAndSetFMUstate=\"false\" canHandleVariableCommunicationStepSize=\"false\""
+       <<" canInterpolateInputs=\"false\" modelIdentifier=\""<< modelIdentifier <<"\"/>\n";
+    os <<"\t<LogCategories>\n"
+       <<"\t\t<Category name=\"logAll\"/>\n"
+       <<"\t</LogCategories>\n";
 
-  int valRef = 0;
-  os <<"\t<ModelVariables>\n";
-  for (const Indicator& input : inputs)
-    os <<"\t\t<ScalarVariable causality=\"input\" description=\""<< std::get<1>(input)
-       <<"\" name=\""<< std::get<0>(input)
-       <<"\" valueReference=\""<< valRef++ <<"\">\n"
-       <<"\t\t\t<Real start=\"0.0\"/>\n"
-       <<"\t\t</ScalarVariable>\n";
-  for (const Indicator& output : outputs)
-    os <<"\t\t<ScalarVariable causality=\"output\" description=\""<< std::get<1>(output)
-       <<"\" name=\""<< std::get<0>(output)
-       <<"\" valueReference=\""<< valRef++ <<"\">\n"
-       <<"\t\t\t<Real/>\n"
-       <<"\t\t</ScalarVariable>\n";
-  os <<"\t</ModelVariables>\n";
+    int valRef = 0;
+    os <<"\t<ModelVariables>\n";
+    for (const Indicator& input : inputs)
+      os <<"\t\t<ScalarVariable causality=\"input\" description=\""<< std::get<1>(input)
+         <<"\" name=\""<< std::get<0>(input)
+         <<"\" valueReference=\""<< valRef++ <<"\">\n"
+         <<"\t\t\t<Real start=\"0.0\"/>\n"
+         <<"\t\t</ScalarVariable>\n";
+    for (const Indicator& output : outputs)
+      os <<"\t\t<ScalarVariable causality=\"output\" description=\""<< std::get<1>(output)
+         <<"\" name=\""<< std::get<0>(output)
+         <<"\" valueReference=\""<< valRef++ <<"\">\n"
+         <<"\t\t\t<Real/>\n"
+         <<"\t\t</ScalarVariable>\n";
+    os <<"\t</ModelVariables>\n";
 
-  os <<"\t<ModelStructure>\n";
-  valRef = inputs.size()+1;
-  os <<"\t\t<Outputs>\n";
-  for (size_t i = 0; i < outputs.size(); i++)
-    os <<"\t\t\t<Unknown index=\""<< valRef++ <<"\"/>\n";
-  os <<"\t\t</Outputs>\n";
-  valRef = inputs.size()+1;
-  os <<"\t\t<InitialUnknowns>\n";
-  for (size_t i = 0; i < outputs.size(); i++)
-    os <<"\t\t\t<Unknown index=\""<< valRef++ <<"\"/>\n";
-  os <<"\t\t</InitialUnknowns>\n";
-  os <<"\t</ModelStructure>\n";
+    os <<"\t<ModelStructure>\n";
+    valRef = inputs.size()+1;
+    os <<"\t\t<Outputs>\n";
+    for (size_t i = 0; i < outputs.size(); i++)
+      os <<"\t\t\t<Unknown index=\""<< valRef++ <<"\"/>\n";
+    os <<"\t\t</Outputs>\n";
+    valRef = inputs.size()+1;
+    os <<"\t\t<InitialUnknowns>\n";
+    for (size_t i = 0; i < outputs.size(); i++)
+      os <<"\t\t\t<Unknown index=\""<< valRef++ <<"\"/>\n";
+    os <<"\t\t</InitialUnknowns>\n";
+    os <<"\t</ModelStructure>\n";
 
-  os <<"</fmiModelDescription>\n";
-  os.close();
+    os <<"</fmiModelDescription>\n";
+  }
 
   // Write the config.txt file.
   // This file will be read at runtime by the FMU to set up model-specific parameters and memory.
-  std::ofstream os2(FFaFilePath::appendFileNameToPath(resourcesPath,"config.txt"));
-  if (os2) {
-    os2 << modelIdentifier << "\n" << id << "\n";
-    os2 << inputs.size() + outputs.size() << "\n";
-    os2 << inputs.size() << "\n" << outputs.size() << "\n";
-    os2 << 0 << "\n"; // numParams. Not currently supported in export
-    os2 << 0 << "\n"; // NumTransforms. Not currently supported in export
-    for (const Indicator& inp : inputs)  os2 << std::get<2>(inp) <<"\n";
-    for (const Indicator& out : outputs) os2 << std::get<2>(out) <<"\n";
-    os2.close();
+  if (std::ofstream os(FFaFilePath::appendFileNameToPath(resourcesPath,"config.txt")); os)
+  {
+    os << modelIdentifier <<"\n"<< id <<"\n";
+    os << inputs.size() + outputs.size() <<"\n";
+    os << inputs.size() <<"\n"<< outputs.size() <<"\n";
+    os << 0 <<"\n"; // NumParams - not currently supported in export
+    os << 0 <<"\n"; // NumTransforms - not currently supported in export
+    for (const Indicator& inp : inputs)  os << std::get<2>(inp) <<"\n";
+    for (const Indicator& out : outputs) os << std::get<2>(out) <<"\n";
   }
+
+  FFaMsg::popStatus();
+  FFaMsg::pushStatus("Exporting FEDEM model");
 
   // Adjust some solver options
   FmAnalysis* analysis = FmDB::getActiveAnalysis();
@@ -1999,7 +2045,9 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
 
   // Save model file with dependencies to model folder
   // and create solver input files for batch execution
-  bool ok = FpPM::vpmModelExport(modelPath,true);
+  Fui::okToGetUserInput();
+  ok &= FpPM::vpmModelExport(modelPath,true);
+  Fui::noUserInputPlease();
 
   // Restore solver options
   analysis->solveEigenvalues.setValue(freqChanged);
@@ -2014,8 +2062,17 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
   for (std::pair<FmIsPlottedBase* const,BoolVec>& plb : saveVars)
     plb.first->mySaveVar.setValue(plb.second);
 
-  // Create a zipped archive for the FMU
-  if (ok) make_zip(appPath, true, "fmu");
+  FFaMsg::popStatus();
+
+  if (ok) // Create a zipped archive for the FMU
+    make_zip(appPath, true, "fmu");
+  else
+    FFaMsg::list(" *** FMU-export aborted - no "+
+                 FFaFilePath::getFileName(appPath) +".fmu file written.\n"
+                 "     Check the console window for error messages.\n"
+                 "     Retaining the temporary folder "+ appPath +"\n",true);
+
+  Fui::okToGetUserInput();
 }
 
 //----------------------------------------------------------------------------

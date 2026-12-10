@@ -13,6 +13,7 @@
 
 class QGroupBox;
 class QCheckBox;
+class QComboBox;
 class QLineEdit;
 class QTableWidget;
 class QPushButton;
@@ -75,7 +76,9 @@ private:
   // FMU
   QGroupBox* apFMUBox;
   FuiQtFileSelector* apFMUFileDialog;
-  QCheckBox* apFMUFileToggle;
+  QComboBox* apFMIVersion;
+  QCheckBox* apFuncFileToggle;
+  QCheckBox* apBinaryToggle;
 
   // Functions
   QTableWidget* inputTable;

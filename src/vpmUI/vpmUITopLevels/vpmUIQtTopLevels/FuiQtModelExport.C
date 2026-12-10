@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QGroupBox>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QPushButton>
 #include <QFileDialog>
 
@@ -116,12 +117,22 @@ FuiQtModelExport::FuiQtModelExport(int xpos, int ypos,
   apFMUBox->setChecked(false);
 
   apFMUFileDialog = new FuiQtFileSelector("FMU(*.fmu)");
-  apFMUFileToggle = new QCheckBox("Include the external functions file");
+  apFMIVersion = new QComboBox();
+  apFMIVersion->addItem("2.0");
+  /* not yet
+  apFMIVersion->addItem("3.0");
+  */
+  apFuncFileToggle = new QCheckBox("Include the external functions file");
+  apBinaryToggle = new QCheckBox("Include solver binaries");
 
   apGrid = new QGridLayout(apFMUBox);
+  apGrid->setColumnStretch(2, 1);
   apGrid->addWidget(new QLabel("File Name:"), 0, 0);
-  apGrid->addWidget(apFMUFileDialog, 0, 1);
-  apGrid->addWidget(apFMUFileToggle, 1, 1);
+  apGrid->addWidget(apFMUFileDialog, 0, 1, 1, 2);
+  apGrid->addWidget(new QLabel("FMI Version:"), 1, 0);
+  apGrid->addWidget(apFMIVersion, 1, 1);
+  apGrid->addWidget(apFuncFileToggle, 2, 1, 1, 2);
+  apGrid->addWidget(apBinaryToggle, 3, 1, 1, 2);
 
   inputTable = new QTableWidget(0, 2);
   inputTable->setHorizontalHeaderLabels({ "Name", "Description" });
@@ -163,10 +174,10 @@ FuiQtModelExport::FuiQtModelExport(int xpos, int ypos,
   apLayout->addStretch(1);
   apLayout->addLayout(apButtonLayout);
 
-  this->connect(apExportButton, SIGNAL(clicked()), this, SLOT(xport()));
-  this->connect(apApplyButton,  SIGNAL(clicked()), this, SLOT(apply()));
-  this->connect(apCancelButton, SIGNAL(clicked()), this, SLOT(close()));
-  this->connect(apHelpButton,   SIGNAL(clicked()), this, SLOT(help()));
+  QObject::connect(apExportButton, SIGNAL(clicked()), this, SLOT(xport()));
+  QObject::connect(apApplyButton,  SIGNAL(clicked()), this, SLOT(apply()));
+  QObject::connect(apCancelButton, SIGNAL(clicked()), this, SLOT(close()));
+  QObject::connect(apHelpButton,   SIGNAL(clicked()), this, SLOT(help()));
 
   FFuUAExistenceHandler::invokeCreateUACB(this);
 }
@@ -191,7 +202,9 @@ void FuiQtModelExport::setUIValues(const FFuaUIValues* values)
   apBatchBox->setChecked(expValues->batchAppExport);
 
   apFMUFileDialog->setLabel(expValues->fmuFilename);
-  apFMUFileToggle->setChecked(expValues->includeExtFuncFile);
+  apFMIVersion->setCurrentText(expValues->fmiVersion.c_str());
+  apFuncFileToggle->setChecked(expValues->includeExtFuncFile);
+  apBinaryToggle->setChecked(expValues->includeSolverBinary);
   apFMUBox->setChecked(expValues->fmuAppExport);
 
   int iRow = 0;
@@ -238,7 +251,9 @@ void FuiQtModelExport::getUIValues(FFuaUIValues* values)
   expValues->batchAppExport = apBatchBox->isChecked();
 
   expValues->fmuFilename = apFMUFileDialog->getLabel();
-  expValues->includeExtFuncFile = apFMUFileToggle->isChecked();
+  expValues->fmiVersion = apFMIVersion->currentText().toStdString();
+  expValues->includeExtFuncFile = apFuncFileToggle->isChecked();
+  expValues->includeSolverBinary = apBinaryToggle->isChecked();
   expValues->fmuAppExport = apFMUBox->isChecked();
 }
 

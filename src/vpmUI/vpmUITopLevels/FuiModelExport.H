@@ -60,6 +60,7 @@ public:
   double streamWindowSize = 10;
   bool streamTransferState = false;
   bool streamAppExport = false;
+
   //Batch
   std::string batchFilename;
   std::string batchInputIndGroup;
@@ -67,10 +68,14 @@ public:
   bool batchStressRecovery = true;
   bool batchAllFEParts = false;
   bool batchAppExport = false;
+
   //FMU
   std::string fmuFilename;
-  bool fmuAppExport = false;
+  std::string fmiVersion;
   bool includeExtFuncFile = false;
+  bool includeSolverBinary = false;
+  bool fmuAppExport = false;
+
   // Indicators
   std::vector<DTInput>  inputs;
   std::vector<DTOutput> outputs;
