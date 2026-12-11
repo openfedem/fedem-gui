@@ -426,14 +426,9 @@ namespace
       for (const std::string& fn : filesToCopy)
       {
         std::string oName = FFaFilePath::getRelativeFilename(newDir,fn);
-        if (!FpFileSys::copyFile(FFaFilePath::makeItAbsolute(oName,oldDir),fn))
-        {
-          std::cerr <<" *** Failed to copy "<< oName
-                    <<"\n                 to "<< fn << std::endl;
-          perror("                  ");
-        }
-        else if (++nFilesCopied == 1 && !didSaveSomething)
-          ListUI <<"     ["<< workPart->getID() <<"]";
+        if (FpFileSys::copyFile(FFaFilePath::makeItAbsolute(oName,oldDir),fn))
+          if (++nFilesCopied == 1 && !didSaveSomething)
+            ListUI <<"     ["<< workPart->getID() <<"]";
       }
 
     if (nFilesCopied > 0)
@@ -2165,20 +2160,11 @@ bool FpPM::vpmModelExport(const std::string& newPath, bool solverInput)
       isModelSaved = FpFileSys::renameFile(rdbPath.front(), modelDir + "model");
       if (isModelSaved)
         ListUI <<"  -> Solver input files exported to "<< modelDir <<"model\n";
-      else
-        std::cerr <<" *** Failed to move directory "
-                  << rdbPath.front() << std::endl;
       if (!newPartDB.empty())
-      {
         if (FpFileSys::renameFile(newPartDB, modelDir + "link_DB"))
           ListUI <<"  -> Internal link repository exported to "
                  << modelDir <<"link_DB\n";
-        else
-          std::cerr <<" *** Failed to move directory "<< newPartDB << std::endl;
-      }
-      if (FpFileSys::removeDir(FFaFilePath::getPath(newRDBPath)) < 0)
-        std::cerr <<" *** Failed to delete directory "
-                  << FFaFilePath::getPath(newRDBPath) << std::endl;
+      FpFileSys::removeDir(FFaFilePath::getPath(newRDBPath));
     }
   }
   else
