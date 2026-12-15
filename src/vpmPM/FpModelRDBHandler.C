@@ -123,12 +123,12 @@ namespace
     // Remove from extractor
     FFrExtractor* extr = FpRDBExtractorManager::instance()->getModelExtractor();
     if (extr && !extr->removeFiles(files))
-      FFaMsg::list("  -> Problems removing files from result extractor.\n");
+      ListUI <<"  -> Problems removing files from result extractor.\n";
 
     // Remove from disk
     for (const std::string& file : files)
       if (FpFileSys::isFile(file) && !FpFileSys::deleteFile(file))
-        FFaMsg::list("  -> Problems deleting file " + file + "\n");
+        ListUI <<"  -> Problems deleting file "<< file <<"\n";
   }
 
 
@@ -205,14 +205,12 @@ namespace
     size_t rpos = rhs.find_last_of('_');
 
     int lver = -1;
-    if (lpos != std::string::npos)
-      if (isdigit(lhs[lpos+1]))
-        lver = atoi(lhs.substr(lpos+1).c_str());
+    if (lpos != std::string::npos && isdigit(lhs[lpos+1]))
+      lver = atoi(lhs.substr(lpos+1).c_str());
 
     int rver = -1;
-    if (rpos != std::string::npos)
-      if (isdigit(rhs[rpos+1]))
-        rver = atoi(rhs.substr(rpos+1).c_str());
+    if (rpos != std::string::npos && isdigit(rhs[rpos+1]))
+      rver = atoi(rhs.substr(rpos+1).c_str());
 
     return lver >= rver; // we want decreasing task version order
   }
@@ -530,7 +528,7 @@ void FpModelRDBHandler::RDBOpen(FmResultStatusData* rsd,
 #endif
 
   if (!listWarning.empty())
-    FFaMsg::list(listWarning + "\n");
+    ListUI << listWarning <<"\n";
 
   if (!dialogWarning.empty())
     Fui::dismissDialog(dialogWarning.c_str());
@@ -596,9 +594,8 @@ void FpModelRDBHandler::RDBClose(FmResultStatusData* currentRSD,
 #endif
     // Delete new files on disk
     for (const std::string& file : addedFiles)
-      if (FpFileSys::isFile(file))
-	if (!FpFileSys::deleteFile(file))
-	  ListUI <<"  -> Problems deleting file "<< file <<"\n";
+      if (FpFileSys::isFile(file) && !FpFileSys::deleteFile(file))
+        ListUI <<"  -> Problems deleting file "<< file <<"\n";
 
     // Delete empty directories
     FpFileSys::removeDir(rdbPath,false);
@@ -610,17 +607,16 @@ void FpModelRDBHandler::RDBClose(FmResultStatusData* currentRSD,
   std::string nameFilter = currentRSD->getTaskName() + "_*";
   if (FpFileSys::getDirs(modelDir,mainRDBPath,nameFilter.c_str()))
     for (std::string& dir : modelDir)
-    {
-      int taskVer = FmResultStatusData::getTaskVer(dir);
-      if (taskVer > initialRSD->getTaskVer() &&
-	  taskVer <= currentRSD->getTaskVer())
+      if (int taskVer = FmResultStatusData::getTaskVer(dir);
+          taskVer > initialRSD->getTaskVer() &&
+          taskVer <= currentRSD->getTaskVer())
       {
-	if (!FpFileSys::removeDir(FFaFilePath::makeItAbsolute(dir,mainRDBPath)))
+	FFaFilePath::makeItAbsolute(dir,mainRDBPath);
+	if (FpFileSys::removeDir(dir) < 0)
 	  ListUI <<"  -> Problems removing directory "<< dir <<"\n";
 	else
 	  nDirs++;
       }
-    }
 
   // If the RDB dir should now be empty, try to remove it before leaving it
   if (nDirs == modelDir.size()) FpFileSys::removeDir(mainRDBPath,false);
@@ -781,12 +777,13 @@ void FpModelRDBHandler::RDBSave(FmResultStatusData* currentRSD,
 		      std::inserter(obsoleteFiles,obsoleteFiles.end()));
 
   if (rdbfiles != rsdfiles)
-    FFaMsg::list("  -> Differences in stored RSD and the RSD on disk. Saving based on disk RSD.\n");
+    ListUI <<"  -> Differences in stored RSD and the RSD on disk."
+           <<" Saving based on disk RSD.\n";
 
   // Remove the obsolete files:
   for (const std::string& file : obsoleteFiles)
     if (!FpFileSys::deleteFile(file))
-      FFaMsg::list("  -> Problems deleting file " + file + "\n");
+      ListUI <<"  -> Problems deleting file "<< file <<"\n";
 
   if (pruneEmptyDirs)
     FpFileSys::removeDir(rdbPath,false);
@@ -799,10 +796,11 @@ void FpModelRDBHandler::RDBSave(FmResultStatusData* currentRSD,
     for (std::string& dir : modelDir)
       if (FmResultStatusData::getTaskVer(dir) != currentRSD->getTaskVer())
       {
-	if (!FpFileSys::removeDir(FFaFilePath::makeItAbsolute(dir,mainRDBPath)))
-	  ListUI <<"  -> Problems removing directory "<< dir <<"\n";
-	else
-	  nDirs++;
+        FFaFilePath::makeItAbsolute(dir,mainRDBPath);
+        if (FpFileSys::removeDir(dir) < 0)
+          ListUI <<"  -> Problems removing directory "<< dir <<"\n";
+        else
+          nDirs++;
       }
 
   // If the RDB dir now is empty, try to remove it
@@ -1077,7 +1075,7 @@ void FpModelRDBHandler::removeResults(const std::string& rdbResultGroup,
 
   if (!currentRSD)
   {
-    FFaMsg::list("===> No results in memory.\n");
+    ListUI <<"===> No results in memory.\n";
     return;
   }
 

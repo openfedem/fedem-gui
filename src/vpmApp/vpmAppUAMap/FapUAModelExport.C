@@ -61,7 +61,9 @@ void FapUAModelExport::setDBValues(FFuaUIValues* values)
 
   //FMU
   changed |= exp->fmuFilename.setValue(exportValues->fmuFilename);
+  changed |= exp->fmiVersion.setValue(exportValues->fmiVersion);
   changed |= exp->inclExtFuncFile.setValue(exportValues->includeExtFuncFile);
+  changed |= exp->inclSolverBinary.setValue(exportValues->includeSolverBinary);
   changed |= exp->fmuExport.setValue(exportValues->fmuAppExport);
 
   if (changed) FpPM::touchModel(); // Indicate that the model needs save
@@ -94,7 +96,9 @@ void FapUAModelExport::getDBValues(FFuaUIValues* values)
 
   //FMU
   exportValues->fmuFilename = exp->fmuFilename.getValue();
+  exportValues->fmiVersion = exp->fmiVersion.getValue();
   exportValues->includeExtFuncFile = exp->inclExtFuncFile.getValue();
+  exportValues->includeSolverBinary = exp->inclSolverBinary.getValue();
   exportValues->fmuAppExport = exp->fmuExport.getValue();
 
   // Delete the temporary object
