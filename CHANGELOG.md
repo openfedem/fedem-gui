@@ -8,6 +8,20 @@
 
 # Open FEDEM Changelog
 
+## [fedem-8.2.2] (2026-12-15)
+
+### :rocket: Added
+
+- Issue https://github.com/openfedem/fedem-mdb/issues/169:
+  The solver binaries can now be embedded into the exported FMU.
+- When creating a new mechanism object (Triad, Joint, Spring, etc.),
+  it is now automatically selected in the GUI.
+
+### :bug: Fixed
+
+- Issue https://github.com/openfedem/fedem-issues/issues/171:
+  When creating a new Function or Friction, it is not automatically selected.
+
 ## [fedem-8.2.1] (2026-11-06)
 
 ### :rocket: Added
@@ -471,3 +485,4 @@ before doing this, as they are not included in the FEDEM distribution:
 [fedem-8.1.7]: https://github.com/openfedem/fedem-gui/compare/fedem-8.1.6...fedem-8.1.7
 [fedem-8.2.0]: https://github.com/openfedem/fedem-gui/compare/fedem-8.1.7...fedem-8.2.0
 [fedem-8.2.1]: https://github.com/openfedem/fedem-gui/compare/fedem-8.2.0...fedem-8.2.1
+[fedem-8.2.2]: https://github.com/openfedem/fedem-gui/compare/fedem-8.2.1...fedem-8.2.2
