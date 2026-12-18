@@ -39,8 +39,6 @@ namespace FdDB
   SoExtSelection*  getExtSelectionRoot();
   FdAnimationInfo* getAnimInfoNode();
 
-  void enableDemoWarning(bool enable);
-
   // Follow me camera
 
   void setLinkToFollow(FmIsRenderedBase* link);
