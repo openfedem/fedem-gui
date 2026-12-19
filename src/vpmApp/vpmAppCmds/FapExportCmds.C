@@ -470,7 +470,7 @@ void FapExportCmds::getAutoExportCurveSensitivity(bool& sensitivity)
 */
 
 std::string FapExportCmds::autoExportCurves(const std::string& exportPath,
-                                            int format, bool exportSingleGraph)
+                                            int format, bool singleGraph)
 {
   std::string path;
 #ifdef FT_HAS_GRAPHVIEW
@@ -540,7 +540,7 @@ std::string FapExportCmds::autoExportCurves(const std::string& exportPath,
     std::string message;
     if (FpModelRDBHandler::hasResults(eventRsd))
     {
-      if (exportSingleGraph)
+      if (singleGraph)
       {
 	if (path.rfind('.') == std::string::npos) path += ".asc";
 	ListUI <<"\n===> Exporting curves to "<< path <<"\n";
@@ -1260,9 +1260,11 @@ void FapExportCmds::exportVTF()
   Export to VTF all toggled animations.
 */
 
-void FapExportCmds::autoExportToVTF(const std::string& exportDir,
-                                    int vtfFormat, bool asFirstOrder)
+void FapExportCmds::autoExportToVTF(const std::string& exportDir)
 {
+  constexpr int vtfExpress = 0; // VTF_EXPRESS
+  constexpr bool firstOrder = true;
+
   bool batchOpen = false;
   FmMechanism* mech = FmDB::getMechanismObject();
 
@@ -1285,7 +1287,7 @@ void FapExportCmds::autoExportToVTF(const std::string& exportDir,
       std::string fName = FFaFilePath::distillName(anim->getUserDescription()) + ".vtf";
       if (FapAnimationCmds::exportVTF(static_cast<FmAnimation*>(anim),
 				      FFaFilePath::appendFileNameToPath(exportDir,fName),
-				      vtfFormat,asFirstOrder))
+				      vtfExpress,firstOrder))
 	ListUI <<"  -> Animation ["<< anim->getID() <<"] exported to "<< fName <<"\n";
     }
 
@@ -1318,168 +1320,6 @@ void FapExportCmds::exportCGeo()
 
 //------------------------------------------------------------------------------
 
-/*!
-  Static helper to write the resource configuration file
-  for an EPD Connected Products simulation app.
-*/
-
-static bool write_res_config(const std::string& fName)
-{
-  // TODO: Maybe replace by some configurable options in the export dialog?
-  const char* config[9] = {
-    "containers:",
-    "  app-container-fedempy:",
-    "    requests:",
-    "      cpu: 2",
-    "      memory: 1Gi",
-    "    limits:",
-    "      cpu: 4",
-    "      memory: 2Gi",
-    NULL };
-
-  std::ofstream os(fName.c_str());
-  if (!os) return false;
-
-  for (const char** p = config; *p; ++p)
-    os << *p <<"\n";
-
-  return true;
-}
-
-
-/*!
-  Static helper to write the app.json file
-  for an EPD Connected Products simulation app.
-*/
-
-static bool write_app_json(const std::string& fName,
-                           const std::string& appName, double window_size,
-                           const std::string& IG_inputs, const Strings& inputs,
-                           const std::string& IG_outputs = "",
-                           const std::map<std::string,FmThreshold>* outputs = NULL)
-{
-  if (inputs.empty())
-  {
-    FFaMsg::dialog("No input functions in the model.\nCan't export "+
-                   std::string(window_size > 0.0 ? "streaming" : "batch") +
-                   " app.",FFaMsg::ERROR);
-    return false;
-  }
-
-  if (outputs && outputs->empty())
-    outputs = NULL;
-
-  std::ofstream os(fName.c_str());
-  if (!os) return false;
-
-  // Lambda function for writing a string to the file, inserting ("") around
-  // each alphanumeric string, and assuming the syntax $<n> to indicate a
-  // newline followed by an indent of length <n>.
-  auto&& writeWithFnutts=[&os](const std::string& str)
-  {
-    bool wasNewLine = false;
-    bool wasAlphaNum = false;
-    for (char c : str)
-      if (wasNewLine)
-      {
-        for (char d = '0'; d < c; d++) os << ' ';
-        wasNewLine = false;
-      }
-      else
-      {
-        bool isAlphaNum = isalnum(c) || c == '-' || c == '_' || c == '.';
-        if (isAlphaNum != wasAlphaNum) os << '"';
-        wasAlphaNum = isAlphaNum;
-        wasNewLine = c == '$';
-        if (wasNewLine)
-          os << '\n';
-        else
-          os << c;
-      }
-    if (wasAlphaNum) os << '"';
-  };
-
-  writeWithFnutts("{$2version: 3,$2name: ");
-  writeWithFnutts(appName);
-  if (window_size > 0.0)
-  {
-    // Streaming app with specified window length
-    std::string window;
-    double wind_int = 0;
-    if (modf(window_size,&wind_int) == 0.0)
-      window = std::to_string((int)wind_int) + "sec,";
-    else if (modf(1.0e3*window_size,&wind_int) == 0.0)
-      window = std::to_string((int)wind_int) + "ms,";
-    else
-      window = std::to_string((long long int)floor(1.0e6*window_size)) + "mcs,";
-    writeWithFnutts(",$2windowing: {$4window: " + window);
-    writeWithFnutts("$4overlap: 0sec,$4horizon: 0sec$2},");
-  }
-  else // Batch app
-    writeWithFnutts(",$2type: batch,");
-
-  writeWithFnutts("$2types: {$4" + IG_inputs + ": {");
-  for (size_t i = 0; i < inputs.size(); i++)
-  {
-    writeWithFnutts("$6" + inputs[i] + ": {$8type: float,$8unit: -$6}");
-    if (i < inputs.size()-1) os << ',';
-  }
-
-  int nthres = 0;
-  if (outputs)
-  {
-    int nout = outputs->size();
-    writeWithFnutts("$4},$4" + IG_outputs + ": {");
-    for (const std::pair<const std::string,FmThreshold>& output : *outputs)
-    {
-      writeWithFnutts("$6" + output.first + ": {$8type: float,$8unit: -$6}");
-      if (--nout > 0) os << ',';
-      if (output.second.isActive()) ++nthres;
-    }
-  }
-
-  writeWithFnutts("$4}$2},$2operators: {");
-  writeWithFnutts("$4in: {$6type: input,$6out: [{");
-  writeWithFnutts("$8name: " + IG_inputs + ",$8type: " + IG_inputs + "$6}]$4},");
-  writeWithFnutts(window_size > 0 ? "$4fmmfedem: {" : "$4visualization: {");
-  writeWithFnutts("$6type: python,$6image: fedempy,$6library: ");
-  if (window_size > 0)
-    writeWithFnutts("fedempy.dts_operators.window");
-  else
-    writeWithFnutts("fedempy.dts_operators.stress_visualization");
-  writeWithFnutts(",$6function: run,");
-  writeWithFnutts("$6in: [{$8source: " + IG_inputs + "$6}],$6out: [");
-  if (outputs)
-  {
-    writeWithFnutts("{$8name: " + IG_outputs + ",$8type: " + IG_outputs + ",$8storage: ");
-    os <<"true\n      }";
-  }
-  else if (!window_size)
-    writeWithFnutts("{$8name: cug,$8kind: file,$8format: cug$6}");
-  if (nthres > 0)
-  {
-    writeWithFnutts("],$6events: [");
-    for (const std::pair<const std::string,FmThreshold>& output : *outputs)
-      if (output.second.isActive())
-      {
-        output.second.writeAppJson(os,output.first,IG_outputs,6);
-        if (--nthres > 0) os << ',';
-      }
-  }
-  else if (!window_size)
-  {
-    writeWithFnutts("],$6events: [{");
-    writeWithFnutts("$8severity: {$9 code: C_HIGH$8},");
-    writeWithFnutts("$8condition: "); os <<"true,";
-    writeWithFnutts("$8code: {$9 code: HIGH$8},");
-    writeWithFnutts("$8type: com.sap.newton.vtfx.SituationReplay$6}");
-  }
-  writeWithFnutts("]$4}$2}\n}\n");
-
-  return true;
-}
-
-
 namespace
 {
   //! Helper for creating a zipped archive of specified folder.
@@ -1492,7 +1332,7 @@ namespace
       return false;
 
     // Remove the path making all file names relative to folderPath
-    size_t npath = folderPath.size();
+    const size_t npath = folderPath.size();
     for (std::string& fName : fileNames)
       fName.erase(0,npath+1);
 
@@ -1524,6 +1364,7 @@ namespace
     if (ok && eraseIt)
       FmFileSys::removeDir(folderPath);
     free(oldwd);
+
     FFaMsg::popStatus();
     return ok;
   }
@@ -1540,7 +1381,7 @@ namespace
 
     std::string appPath = FFaFilePath::getBaseName(fileName);
     FmMechanism* myMech = FmDB::getMechanismObject();
-    FFaFilePath::makeItAbsolute(appPath, myMech->getAbsModelFilePath());
+    FFaFilePath::makeItAbsolute(appPath,myMech->getAbsModelFilePath());
     if (FmFileSys::verifyDirectory(FFaFilePath::checkName(appPath),false))
     {
       // Directory exists, make sure it is empty
@@ -1605,259 +1446,6 @@ namespace
 //------------------------------------------------------------------------------
 
 /*!
-  Exports the model to a zipped DTS streaming app.
-*/
-
-void FapExportCmds::exportDTSApp(FmModelExpOptions* options)
-{
-  std::string appPath = get_app_path(options->streamFilename.getValue(), "exportDTSApp");
-  if (appPath.empty()) return; // Invalid path
-
-  const std::string& IGinp = options->streamInputIndGroup.getValue();
-  const std::string& IGout = options->streamOutputIndGroup.getValue();
-  double windowSize = options->streamWindowSize.getValue();
-  bool use_state = options->streamTransferState.getValue();
-
-  // Get inputs and outputs
-  Strings inputs;
-  std::map<std::string,FmThreshold> outputs;
-  std::vector<FmEngine*> engines;
-  FmDB::getAllEngines(engines);
-  for (FmEngine* e : engines)
-    if (e->isExternalFunc())
-    {
-      std::string name = e->getTag();
-      if (name.empty())
-        name = "dt_input_" + std::to_string(inputs.size()+1);
-      inputs.push_back(name);
-    }
-    else if (e->myOutput.getValue())
-    {
-      std::string name = e->getTag();
-      if (name.empty())
-        name = "dt_output_" + std::to_string(outputs.size()+1);
-      outputs[name] = e->myThreshold.getValue();
-    }
-
-  // Create the fedem configuration file
-  std::string confPath = FFaFilePath::appendFileNameToPath(appPath, "config");
-  if (!FmFileSys::verifyDirectory(confPath, true)) return;
-  std::ofstream os(FFaFilePath::appendFileNameToPath(confPath, "fmmfedem.json").c_str());
-  if (!os) return;
-
-  FmMechanism* mech = FmDB::getMechanismObject();
-  os <<"{\n  \"fmm_file\": \""<< mech->getModelName(true) <<"\",\n";
-  if (!outputs.empty())
-  {
-    // Store the output function ids
-    int n_out = 0;
-    os <<"  \"output_ids\": [";
-    for (FmEngine* e : engines)
-      if (e->myOutput.getValue() && !e->isExternalFunc())
-      {
-        if (++n_out > 1) os <<", ";
-        os << e->getID();
-      }
-    os <<"],\n";
-  }
-  os <<"  \"use_state\": "<< (use_state ? "true" : "false") <<"\n}\n";
-  os.close();
-
-  // Create the resource configuration file
-  if (!write_res_config(FFaFilePath::appendFileNameToPath(appPath, "resource-config.yml")))
-  {
-    FmFileSys::removeDir(appPath);
-    return;
-  }
-
-  // Create the app.json file
-  std::string appId = FFaLowerCaseString(mech->getModelName()) + std::to_string(time(NULL));
-  std::string fName = FFaFilePath::appendFileNameToPath(appPath, "app.json");
-  if (!write_app_json(fName, appId, windowSize, IGinp, inputs, IGout, &outputs))
-  {
-    FmFileSys::removeDir(appPath);
-    return;
-  }
-
-  std::string libPath = FFaFilePath::appendFileNameToPath(appPath, "lib");
-  if (!FmFileSys::verifyDirectory(libPath, true))
-    return;
-
-  // Adjust some solver options
-  FmAnalysis* analysis = FmDB::getActiveAnalysis();
-  bool stopChanged = analysis->stopTimeEnable.setValue(false);
-  bool freqChanged = analysis->solveEigenvalues.setValue(false);
-  bool aexpChanged = analysis->autoCurveExportSwitch.setValue(false);
-  bool uexfChanged = analysis->useExternalFuncFile.setValue(false);
-  std::string exff = analysis->externalFuncFileName.getValue();
-  bool exffChanged = analysis->externalFuncFileName.setValue("");
-
-  // Switch off all frs-file output
-  std::string& addOpts = analysis->solverAddOpts.getValue();
-  std::string oldOpts(addOpts);
-  std::map<FmIsPlottedBase*,BoolVec> saveVars;
-  remove_all_frs_output(addOpts,saveVars);
-
-  // Save model file with dependencies to app folder
-  bool ok = FpPM::vpmModelExport(libPath);
-
-  // Restore solver options
-  analysis->stopTimeEnable.setValue(stopChanged);
-  analysis->solveEigenvalues.setValue(freqChanged);
-  analysis->autoCurveExportSwitch.setValue(aexpChanged);
-  analysis->useExternalFuncFile.setValue(uexfChanged);
-  if (exffChanged)
-    analysis->externalFuncFileName.setValue(exff);
-
-  if (addOpts != oldOpts) addOpts = oldOpts;
-
-  for (std::pair<FmIsPlottedBase* const,BoolVec>& plb : saveVars)
-    plb.first->mySaveVar.setValue(plb.second);
-
-  // Create a zipped archive for the DTS app
-  if (ok) make_zip(appPath);
-}
-
-
-/*!
-  Exports the model to a zipped DTS batch app.
-*/
-
-void FapExportCmds::exportDTSBatchApp(FmModelExpOptions* options)
-{
-  std::string appPath = get_app_path(options->batchFilename.getValue(), "exportDTSBatchApp");
-  if (appPath.empty()) return; // Invalid path
-
-  const std::string& IGinp = options->batchInputIndGroup.getValue();
-  bool surface_only = options->batchSurfaceOnly.getValue();
-  bool stress_recovery = options->batchStressRecovery.getValue();
-  bool all_parts = options->batchAllFEParts.getValue();
-
-  // Get inputs
-  Strings inputs;
-  std::vector<FmEngine*> engines;
-  FmDB::getAllEngines(engines);
-  for (FmEngine* e : engines)
-    if (e->isExternalFunc())
-    {
-      std::string name = e->getTag();
-      if (name.empty())
-        name = "dt_input_" + std::to_string(inputs.size()+1);
-      inputs.push_back(name);
-    }
-
-  // Create config file with visualization setup
-  std::string confPath = FFaFilePath::appendFileNameToPath(appPath, "config");
-  if (!FmFileSys::verifyDirectory(confPath, true)) return;
-  std::ofstream os(FFaFilePath::appendFileNameToPath(confPath, "visualization.json").c_str());
-  if (!os) return;
-
-  FmMechanism* mech = FmDB::getMechanismObject();
-  std::string linkDB = mech->getModelName() + "_RDB/link_DB/";
-  std::vector<FmPart*> parts;
-  FmDB::getAllParts(parts);
-  os <<"{\n  \"fmm_file\": \""<< mech->getModelName(true)
-     <<"\",\n  \"fe_parts\": [";
-  int count = 0;
-  bool do_recover = false;
-  for (FmPart* part : parts)
-    if (part->isFEPart() &&
-        ((do_recover = part->recoveryDuringSolve.getValue()%2 > 0) || all_parts))
-      os << (++count > 1 ? ", {\n" : "{\n")
-         <<"    \"path\": \""<< linkDB << part->getBaseFTLName(true) <<"\",\n"
-         <<"    \"name\": \""<< part->getTag() <<"\",\n"
-         <<"    \"base_id\": "<< part->getBaseID() <<",\n"
-         <<"    \"surface_only\": "<< (surface_only ? "true" : "false") <<",\n"
-         <<"    \"recovery\": "<< (stress_recovery && do_recover ? "true" : "false")
-         <<"\n  }";
-  do_recover = stress_recovery && count > 0;
-
-  os <<"],\n  \"visualization_parts\": [";
-  count = 0;
-  for (FmPart* part : parts)
-    if (all_parts && part->isGenericPart() && !part->visDataFile.getValue().empty())
-      os << (++count > 1 ? ", {\n" : "{\n")
-         <<"    \"path\": \""<< FFaFilePath::getFileName(part->visDataFile.getValue()) <<"\",\n"
-         <<"    \"name\": \""<< part->getTag() <<"\",\n"
-         <<"    \"base_id\": "<< part->getBaseID()
-         <<"\n  }";
-  os <<"]\n}\n";
-  os.close();
-
-  // Create the resource configuration file
-  if (!write_res_config(FFaFilePath::appendFileNameToPath(appPath, "resource-config.yml")))
-  {
-    FmFileSys::removeDir(appPath);
-    return;
-  }
-
-  // Create the app.json file
-  std::string appId = FFaLowerCaseString(mech->getModelName()) + std::to_string(time(NULL));
-  std::string fName = FFaFilePath::appendFileNameToPath(appPath, "app.json");
-  if (!write_app_json(fName, appId, 0.0, IGinp, inputs))
-  {
-    FmFileSys::removeDir(appPath);
-    return;
-  }
-
-  std::string libPath = FFaFilePath::appendFileNameToPath(appPath, "lib");
-  if (!FmFileSys::verifyDirectory(libPath, true))
-    return;
-
-  // Adjust some solver options
-  FmAnalysis* analysis = FmDB::getActiveAnalysis();
-  bool stopChanged = analysis->stopTimeEnable.setValue(false);
-  bool freqChanged = analysis->solveEigenvalues.setValue(false);
-  bool aexpChanged = analysis->autoCurveExportSwitch.setValue(false);
-  bool uexfChanged = analysis->useExternalFuncFile.setValue(false);
-  std::string exff = analysis->externalFuncFileName.getValue();
-  bool exffChanged = analysis->externalFuncFileName.setValue("");
-
-  // Switch off all frs-file output
-  std::string& addOpts = analysis->solverAddOpts.getValue();
-  std::string oldOpts(addOpts);
-  std::map<FmIsPlottedBase*,BoolVec> saveVars;
-  remove_all_frs_output(addOpts,saveVars);
-
-  if (do_recover)
-  {
-    // Switch off part deformation output
-    size_t ipos = addOpts.find("-partDeformation");
-    if (ipos == std::string::npos)
-      addOpts.append(" -partDeformation=0");
-    else
-      addOpts[ipos+17] = '0';
-
-    // Enable von Mises stress output through the state array
-    ipos = addOpts.find("-partVMStress");
-    if (ipos == std::string::npos)
-      addOpts.append(" -partVMStress=2");
-    else
-      addOpts[ipos+14] = '2';
-  }
-
-  // Save model file with dependencies to app folder
-  bool ok = FpPM::vpmModelExport(libPath);
-
-  // Restore solver options
-  analysis->stopTimeEnable.setValue(stopChanged);
-  analysis->solveEigenvalues.setValue(freqChanged);
-  analysis->autoCurveExportSwitch.setValue(aexpChanged);
-  analysis->useExternalFuncFile.setValue(uexfChanged);
-  if (exffChanged)
-    analysis->externalFuncFileName.setValue(exff);
-
-  if (addOpts != oldOpts) addOpts = oldOpts;
-
-  for (std::pair<FmIsPlottedBase* const,BoolVec>& plb : saveVars)
-    plb.first->mySaveVar.setValue(plb.second);
-
-  // Create a zipped archive for the DTS app
-  if (ok) make_zip(appPath);
-}
-
-
-/*!
   Exports the model as an FMU simulation app.
 */
 
@@ -1868,6 +1456,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
     "libfedem_solver_ctrl.so",
     NULL };
 
+#if defined(win32) || defined(win64)
   static const char* solver_dll[] = {
     "fedem_solver_core.dll",
     "fedem_solver_ctrl.dll",
@@ -1884,6 +1473,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
     "mkl_vml_avx512.2.dll",
     "svml_dispmd.dll",
     NULL };
+#endif
 
   std::string appPath = get_app_path(options->fmuFilename.getValue(), "exportFMUApp");
   if (appPath.empty()) return; // Invalid path
@@ -2078,7 +1668,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
 //----------------------------------------------------------------------------
 
 /*!
-  Launch dialog to export the model to zipped DTS apps
+  Launch dialog to export the model to a zipped digital twin app
 */
 
 void FapExportCmds::exportDigitalTwin()
@@ -2101,8 +1691,6 @@ void FapExportCmds::exportApps()
     return;
 
   FmModelExpOptions* options = FmDB::getModelExportOptions();
-  if (options->streamAppExport.getValue()) exportDTSApp(options);
-  if (options->batchAppExport.getValue()) exportDTSBatchApp(options);
   if (options->fmuExport.getValue()) exportFMUApp(options);
 }
 
