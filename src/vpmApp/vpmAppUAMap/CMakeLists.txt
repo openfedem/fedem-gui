@@ -54,11 +54,6 @@ if ( USE_WINDPOW )
                                     FapUACreateTurbineTower )
 endif ( USE_WINDPOW )
 
-if ( USE_EXT_CTRLSYS )
-  string ( APPEND CMAKE_CXX_FLAGS " -DFT_HAS_EXTCTRL" )
-  list ( APPEND COMPONENT_FILE_LIST FapUAExtCtrlSysProperties )
-endif ( USE_EXT_CTRLSYS )
-
 ## Pure header files, i.e., header files without a corresponding source file
 set ( HEADER_FILE_LIST FapUAQueryMatch )
 ## Pure implementation files, i.e., source files without corresponding header

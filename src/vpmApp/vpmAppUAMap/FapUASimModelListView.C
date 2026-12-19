@@ -329,10 +329,6 @@ FFuaUICommands* FapUASimModelListView::getCommands()
     this->createHeader.add("cmdId_function_WaveFunction");
     this->createHeader.add("cmdId_function_CurrFunction");
   }
-#ifdef FT_HAS_EXTCTRL
-  this->createHeader.addSeparator();
-  this->createHeader.add("cmdId_dBCreate_external_ctrl_sys");
-#endif
   this->createHeader.addSeparator();
   this->createHeader.add("cmdId_dBCreate_file_reference");
   this->createHeader.addSeparator();

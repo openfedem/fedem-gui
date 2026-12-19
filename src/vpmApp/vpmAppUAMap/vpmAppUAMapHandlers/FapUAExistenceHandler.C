@@ -68,9 +68,6 @@
 #include "vpmApp/vpmAppUAMap/FapUACreateBeamstringPair.H"
 #include "vpmApp/vpmAppUAMap/FapUAObjectBrowser.H"
 #include "vpmApp/vpmAppUAMap/FapUAAppearance.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmApp/vpmAppUAMap/FapUAExtCtrlSysProperties.H"
-#endif
 #include "vpmApp/vpmAppUAMap/FapUAAnimationDefine.H"
 #include "vpmApp/vpmAppUAMap/FapUAAnimationControl.H"
 #ifdef FT_HAS_GRAPHVIEW
@@ -105,9 +102,6 @@
 #endif
 #include "vpmUI/vpmUIComponents/FuiAnimationDefine.H"
 #include "vpmUI/vpmUIComponents/FuiFunctionProperties.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmUI/vpmUIComponents/FuiExtCtrlSysProperties.H"
-#endif
 #include "vpmUI/vpmUIComponents/FuiQueryInputField.H"
 #include "vpmUI/vpmUIComponents/FuiItemsListViews.H"
 
@@ -220,9 +214,6 @@ void FapUAExistenceHandler::createUA(FFuUAExistenceHandler* ui)
   FuiFppOptions* fpp;
   FuiViewSettings* view;
   FuiAppearance* appear;
-#ifdef FT_HAS_EXTCTRL
-  FuiExtCtrlSysProperties* externalCtrlSysProperties;
-#endif
   FuiAnimationDefine* animationDefine;
   FuiAnimationControl* animationControl;
 #ifdef FT_HAS_GRAPHVIEW
@@ -293,11 +284,6 @@ void FapUAExistenceHandler::createUA(FFuUAExistenceHandler* ui)
 
   else if ((appear = dynamic_cast<FuiAppearance*>(ui)))
     new FapUAAppearance(appear);
-
-#ifdef FT_HAS_EXTCTRL
-  else if ((externalCtrlSysProperties = dynamic_cast<FuiExtCtrlSysProperties*>(ui)))
-    new FapUAExtCtrlSysProperties(externalCtrlSysProperties);
-#endif
 
   else if ((animationDefine = dynamic_cast<FuiAnimationDefine*>(ui)))
     new FapUAAnimationDefine(animationDefine);

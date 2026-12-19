@@ -15,9 +15,6 @@ endif ( Qt6Core_VERSION VERSION_GREATER_EQUAL 6.3 )
 if ( USE_FORTRAN )
   string ( APPEND CMAKE_CXX_FLAGS " -DFT_HAS_PREVIEW" )
 endif ( USE_FORTRAN )
-if ( USE_EXT_CTRLSYS )
-  string ( APPEND CMAKE_CXX_FLAGS " -DFT_HAS_EXTCTRL" )
-endif ( USE_EXT_CTRLSYS )
 
 
 ## Files with header and source with same name

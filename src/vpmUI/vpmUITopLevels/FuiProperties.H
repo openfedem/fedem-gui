@@ -381,7 +381,6 @@ protected:
   // Control system properties
 
   FFuComponentBase* myCtrlElementProperties;
-  FFuComponentBase* myExtCtrlSysProperties;
 
   // Animation, graph and curve properties
 

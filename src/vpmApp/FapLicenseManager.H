@@ -16,14 +16,11 @@ namespace FapLicenseManager
   enum MsgType { NO_MSG, LIST_MSG, DIALOG_MSG };
 
   bool hasCtrlLicense(int creating = 0, int msgType = DIALOG_MSG);
-  inline bool hasExtCtrlLicense(int = NO_MSG) { return false; }
   bool hasTireLicense(int msgType = DIALOG_MSG);
   bool hasDurabilityLicense(int msgType = DIALOG_MSG);
-  inline bool hasNCodeInterfaceLicense() { return false; }
   bool hasVTFExportLicense(int msgType = DIALOG_MSG);
 
   bool checkCtrlLicense(bool checkOut = true, int creating = -1);
-  bool checkExtCtrlLicense(bool checkOut = true);
   bool checkTireLicense(bool checkOut = true);
   bool checkVTFExportLicense(bool checkOut = true);
   bool checkWindpowerLicense(bool checkOut = true);

@@ -61,7 +61,6 @@
 #include "duplicateLink.xpm"
 #include "force.xpm"
 #include "torque.xpm"
-#include "extCtrlSys.xpm"
 #include "spider.xpm"
 #include "spider_gen.xpm"
 #include "spider_gen_rbe2.xpm"

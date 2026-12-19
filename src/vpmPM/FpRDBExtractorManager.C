@@ -23,9 +23,6 @@
 #include "vpmDB/FmFileReference.H"
 #include "vpmDB/FmGenericDBObject.H"
 #include "vpmDB/FmElementGroupProxy.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmDB/FmExternalCtrlSys.H"
-#endif
 #include "vpmDB/FmSpringChar.H"
 #include "vpmDB/FmEngine.H"
 #include "vpmDB/FmMathFuncBase.H"
@@ -193,8 +190,7 @@ void FpRDBExtractorManager::verifySolverItem(FFaListViewItem* item, bool& valid)
   valid = item != NULL;
   if (!valid) return;
 
-  FmModelMemberBase* mmb = dynamic_cast<FmModelMemberBase*>(item);
-  if (mmb)
+  if (FmModelMemberBase* mmb = dynamic_cast<FmModelMemberBase*>(item); mmb)
   {
     FmRingStart* rs = dynamic_cast<FmRingStart*>(item);
     int classTypeID = rs ? rs->getRingMemberType() : mmb->getTypeID();
@@ -209,9 +205,6 @@ void FpRDBExtractorManager::verifySolverItem(FFaListViewItem* item, bool& valid)
 	classTypeID == FmFileReference::getClassTypeID() ||
 	classTypeID == FmGenericDBObject::getClassTypeID() ||
 	classTypeID == FmElementGroupProxy::getClassTypeID() ||
-#ifdef FT_HAS_EXTCTRL
-	classTypeID == FmExternalCtrlSys::getClassTypeID() ||
-#endif
 	classTypeID == FmSpringChar::getClassTypeID() ||
 	classTypeID == FmEngine::getClassTypeID() ||
 	classTypeID == FmSimulationEvent::getClassTypeID())

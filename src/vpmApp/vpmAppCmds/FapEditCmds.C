@@ -33,9 +33,6 @@
 #include "vpmDB/FmRefPlane.H"
 #include "vpmDB/FmCtrlLine.H"
 #include "vpmDB/FmCtrlElementBase.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmDB/FmExternalCtrlSys.H"
-#endif
 #include "vpmDB/FmSensorBase.H"
 #include "vpmDB/FmCurveSet.H"
 #include "vpmDB/FmGraph.H"
@@ -281,10 +278,6 @@ bool FapEditCmds::isEraseAble(FFaViewItem* obj)
   if (mmb->isOfType(FmCtrlLine::getClassTypeID()) ||
       mmb->isOfType(FmCtrlElementBase::getClassTypeID()))
     eraseable = FapLicenseManager::hasCtrlLicense(0,0);
-#ifdef FT_HAS_EXTCTRL
-  else if (mmb->isOfType(FmExternalCtrlSys::getClassTypeID()))
-    eraseable = FapLicenseManager::hasExtCtrlLicense(0);
-#endif
 
   return eraseable;
 }

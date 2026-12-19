@@ -110,7 +110,7 @@ FuiProperties::FuiProperties()
   myTriadResults = NULL;
   myJointResults = NULL;
 
-  myCtrlElementProperties = myExtCtrlSysProperties = NULL;
+  myCtrlElementProperties = NULL;
   myAnimationDefine = myGraphDefine = myCurveDefine = NULL;
   mySNSelector = NULL;
 }
@@ -692,7 +692,6 @@ void FuiProperties::initWidgets()
   // Control system properties
 
   if (myCtrlElementProperties) myCtrlElementProperties->popDown();
-  if (myExtCtrlSysProperties)  myExtCtrlSysProperties->popDown();
 
   // Animation, Graph and Curve properties
 
@@ -1376,13 +1375,6 @@ void FuiProperties::buildDynamicWidgets(const FFuaUIValues* values)
       myCtrlElementProperties->popUp();
     else
       myCtrlElementProperties->popDown();
-  }
-  if (myExtCtrlSysProperties)
-  {
-    if (pv->showExtCtrlSysData)
-      myExtCtrlSysProperties->popUp();
-    else
-      myExtCtrlSysProperties->popDown();
   }
   if (myAnimationDefine)
   {
@@ -2818,11 +2810,6 @@ void FuiProperties::setSensitivity(bool makeSensitive)
 
   if (myCtrlElementProperties)
     myCtrlElementProperties->setSensitivity(ctrlSensitivity);
-
-  // External control element
-
-  if (myExtCtrlSysProperties)
-    myExtCtrlSysProperties->setSensitivity(FapLicenseManager::checkExtCtrlLicense(false) && makeSensitive);
 }
 
 
