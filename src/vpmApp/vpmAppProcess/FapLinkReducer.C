@@ -220,37 +220,41 @@ int FapLinkReducer::checkDependency(bool silence) const
   // For recovery processes the B-matrix and SAM data files are needed.
   //////////////////////////////////////////////////////////////////////////////
 
+  static const char* msg1 =
+    "     The needed matrix files were found for this part, but\n"
+    "     since the FE-data is not loaded it can not be checked\n"
+    "     whether they are consistent with the current part or not.\n"
+    "     It is recommened to load the FE-data of this part\n"
+    "     at this point to verify the matrix file validity.\n";
+
+  static const char* msg2 =
+    "     The needed matrix files were found for this part.\n"
+    "     However, they were produced by an older version for which\n"
+    "     it could not be determined whether or not they are consistent"
+    " with the current part.\n"
+    "     It is recommended to force a new reduction of this part to"
+    " resolve this uncertainty.\n";
+
+  static const char* msg3 =
+    "     The \"Ignore checksum test\" option is selected for this part,\n"
+    "     but the needed matrix files could not be found in the FE part"
+    " repository.\n";
+
   int stat = Fedem::checkReducerFiles(myWorkPart, needMassMatrix,
                                       amICheckingRecovery ? 'R' : 'S',
                                       amIPreparingForBatch, myWantedCS);
-  if (stat == 2) // All files found, but no checksum available
+  if (stat == 1) // All files found with correct checksum
+    return FAP_RESULTS_OK;
+  else if (stat > 0) // All files found, but with checksum issues
   {
-    WEmessage(1,"     The needed matrix files were found for this part, but\n"
-              "     since the FE-data is not loaded it can not be checked\n"
-              "     whether they are consistent with the current part or not.\n"
-              "     It is recommened to load the FE-data of this part\n"
-              "     at this point to verify the matrix file validity.\n");
+    FFaMsg::list("===> WARNING: "+ myWorkPart->getIdString(true) +"\n", true);
+    FFaMsg::list(stat == 2 ? msg1 : msg2);
     return FAP_RESULTS_OK;
   }
-
-  else if (stat == 3) // All files found, with acceptable checksum mismatch
-  {
-    WEmessage(1,"     The needed matrix files were found for this part.\n"
-              "     However, they were produced by an older version for which\n"
-              "     it could not be determined whether or not they are"
-              " consistent with the current part.\n"
-              "     It is recommended to force a new reduction of this part to"
-              " resolve this uncertainty.\n");
-    return FAP_RESULTS_OK;
-  }
-
-  else if (stat > 0) // All files found with correct checksum
-    return FAP_RESULTS_OK;
-
   else if (stat < 0) // User overrides the checksum, but some files are missing
   {
-    WEmessage(2,"     The \"Ignore checksum test\" option is selected for this part, but the\n"
-              "     needed matrix files could not be found in the FE part repository.\n");
+    FFaMsg::list("===> ERROR: "+ myWorkPart->getIdString(true) +"\n", true);
+    FFaMsg::list(msg3);
     return FAP_NOT_EXECUTABLE;
   }
 
@@ -276,7 +280,7 @@ int FapLinkReducer::checkDependency(bool silence) const
     std::string rdbPath = FFaFilePath::appendFileNameToPath(partPath,dir);
     if (!silence)
       ListUI <<" --> Checking for reduced files in "
-	     << FFaFilePath::getRelativeFilename(modelPath,rdbPath) <<"\n";
+             << FFaFilePath::getRelativeFilename(modelPath,rdbPath) <<"\n";
 
     rdbPath += FFaFilePath::getPathSeparator();
     bool valid = true, batch = amIPreparingForBatch;
@@ -287,13 +291,12 @@ int FapLinkReducer::checkDependency(bool silence) const
     auto&& checkOtherFile = [this,&valid,batch,rdbPath](std::string& file,
                                                         bool required = true)
     {
-      bool isValid = Fedem::validFileCheck(rdbPath + file, myWantedCS);
-      if (isValid)
+      if (Fedem::validFileCheck(rdbPath + file, myWantedCS))
         return; // The file exists and is valid for this part
       else if (!required)
         file.clear(); // The file is absent, but not required ==> OK
       else if (!batch)
-        valid = false; // When preparing for batch, assume the file appears later
+        valid = false; // Assume the file appears later when preparing for batch
     };
 
     // Compose search names for the new files
@@ -350,14 +353,15 @@ int FapLinkReducer::checkDependency(bool silence) const
       myWorkPart->SAMdataFile = tmpSAMdataFile;
       FpModelRDBHandler::RDBSync(myWorkPart,myWorkMech,false,rdbPath);
       if (!silence)
-	ListUI <<" --> Found valid reduced FE data for "
-	       << myWorkPart->getIdString(true) <<"\n";
+        ListUI <<" --> Found valid reduced FE data for "
+               << myWorkPart->getIdString(true) <<"\n";
       return FAP_RESULTS_OK;
     }
   }
 
 #ifdef FAP_DEBUG
-  std::cout <<" --> Matrix files non-existent or with wrong checksum."<< std::endl;
+  std::cout <<" --> Matrix files non-existent or with wrong checksum."
+            << std::endl;
 #endif
   return FAP_READY_TO_RUN;
 }
@@ -405,8 +409,8 @@ int FapLinkReducer::execute()
     return depVal;
   else if (amIPreparingForBatch)
   {
-    ListUI <<"===> Input files for batch execution of "
-	   << mySolverName <<" created in:\n     "<< rdbPath <<"\n";
+    ListUI <<"===> Input files for batch execution of "<< mySolverName
+           <<" created in:\n     "<< rdbPath <<"\n";
     FapSolutionProcessManager::instance()->afterBatchPreparation(myGroupID);
     return depVal;
   }
@@ -440,11 +444,13 @@ int FapLinkReducer::execute()
     options.prefix = FmDB::getActiveAnalysis()->processPrefix.getValue();
   else
     options.workingDir = rdbPath;
-  options.deathHandler = FFaDynCB1M(FapLinkReducer, this, onActualProcessDeath, int);
+  options.deathHandler = FFaDynCB1M(FapLinkReducer,this,
+                                    onActualProcessDeath,int);
 
   const std::string& modelPath = myWorkMech->getAbsModelFilePath();
-  ListUI <<"\n===> Reducing: "<< myWorkPart->getIdString(true) <<" ...\n  -> Results in "
-	 << FFaFilePath::getRelativeFilename(modelPath,rdbPath) <<"\n";
+  ListUI <<"\n===> Reducing: "<< myWorkPart->getIdString(true)
+         <<" ...\n  -> Results in "
+         << FFaFilePath::getRelativeFilename(modelPath,rdbPath) <<"\n";
 
   if (this->run(options) < 0)
     return FAP_NOT_EXECUTABLE;
@@ -495,30 +501,40 @@ void FapLinkReducer::onActualProcessDeath(int exitValue)
 
   FpModelRDBHandler::RDBSync(myWorkPart,myWorkMech);
 
-  bool valid = true;
-  std::string missFile;
   std::string taskDir = myWorkPart->myRSD.getValue().getCurrentTaskDirName(false,true);
   std::string rdbPath = FFaFilePath::appendFileNameToPath(myWorkPart->getAbsFilePath(),taskDir);
   std::string baseName = FFaFilePath::getBaseName(myWorkPart->reducedFTLFile.getValue());
   rdbPath += FFaFilePath::getPathSeparator();
 
-  // Lambda function checking the presense and validity of a file.
-  auto&& checkFile = [this,&valid,rdbPath,&missFile](FFaField<std::string>& field,
-                                                     const std::string& file,
-                                                     bool required = true)
-  {
-    bool isValid;
-    if (required)
-      valid &= isValid = Fedem::validFileCheck(rdbPath+file,myWantedCS,&missFile);
-    else
-      isValid = Fedem::validFileCheck(rdbPath+file,myWantedCS);
+  Fedem::CS wantCS = myWorkPart->overrideChecksum.getValue() ? 0 : myWantedCS;
+  bool valid = true;
+  std::string missFile;
 
-    field.setValue(isValid ? file : std::string());
+  // Lambda function checking the presense and validity of a fmx-file.
+  auto&& checkFile = [wantCS,&valid,&rdbPath,&missFile]
+    (FFaField<std::string>& field, const std::string& file, bool require = true)
+  {
+    std::string missingFile = missFile;
+    if (Fedem::validFileCheck(rdbPath+file, wantCS, require ? &missFile : NULL))
+      field.setValue(file); // valid file (checksum compliance)
+    else if (require && missingFile == missFile)
+    {
+      // Existing required file, but with wrong checksum, is also accepted here
+      field.setValue(file);
+      valid = false;
+    }
+    else
+    {
+      // Absent file, or invalid non-required file (wrong checksum), rejected
+      field.setValue("");
+      if (require)
+        valid = false;
+    }
   };
 
-  if (exitValue == 0 && !myWorkPart->overrideChecksum.getValue())
+  if (exitValue == 0)
   {
-    // Check that the matrix checksums are as expected
+    // Check that the matrix files exist and that checksums are as expected
     checkFile(myWorkPart->SMatFile, baseName + "_S.fmx");
     checkFile(myWorkPart->MMatFile, baseName + "_M.fmx",
               FmDB::getActiveAnalysis()->needMassMatrix());
@@ -538,36 +554,46 @@ void FapLinkReducer::onActualProcessDeath(int exitValue)
     else if (myWorkPart->nGenModes.getValue() < 0)
       checkFile(myWorkPart->DMatFile, baseName + "_D.fmx");
   }
+
+  static const char* msg4 =
+    "     The checksum for the reduced matrices are incorrect.\n"
+    "     This may happen when you, e.g., import a Nastran bulk data file\n"
+    "     and reduce it in the same session without saving the model first.\n"
+    "     It may help to save the model at this point and then reopen it.\n  "
+    "   Contact the OpenFEDEM team (developers@openfedem.org) for assistance\n"
+    "     if the problem persists.\n";
+  static const char* msg5 =
+    "     A re-reduction is needed. The following matrix files are missing:\n";
+
   if (!valid)
   {
     exitValue = -1;
+    FFaMsg::list("===> ERROR: " + myWorkPart->getIdString(true) +"\n", true);
     if (missFile.empty())
     {
-      WEmessage(2,"     The checksum for the reduced matrices are incorrect.\n"
-		"     This may happen when you, e.g., import a Nastran bulk data file\n"
-		"     and reduce it in the same session without saving the model first.\n"
-		"     It may help to save the model at this point and then reopen it.\n"
-		"     Contact the OpenFEDEM team (developers@openfedem.org) for assistance\n"
-		"     if the problem persists.\n");
-      myWorkPart->forceSave(); // Ensure that the part file is rewritten on next save
+      FFaMsg::list(msg4);
+      // Ensure that the part file is rewritten on next save
+      myWorkPart->forceSave();
     }
     else
-      WEmessage(2,"     A re-reduction is needed. The following matrix files are missing:\n"
-		"     "+ missFile +"\n");
+    {
+      FFaMsg::list(msg5);
+      FFaMsg::list("     "+ missFile +"\n");
+    }
   }
   else if (myWorkPart->useNonlinearReduction.getValue())
   {
     // Get the actual number of states from the non-linear reduction
-    int numOfNonLinearStates = myWorkPart->numberOfNonlinearSolutions.getValue();
+    int nStates = myWorkPart->numberOfNonlinearSolutions.getValue();
     std::string numStateFile = rdbPath + baseName + "_numStates.txt";
     FILE* fp = fopen(numStateFile.c_str(),"r");
     if (fp)
     {
-      if (fscanf(fp,"%d",&numOfNonLinearStates))
-        ListUI <<"  => Number of reduced nonlinear states: "<< numOfNonLinearStates <<"\n";
+      if (fscanf(fp,"%d",&nStates))
+        ListUI <<"  => Number of reduced nonlinear states: "<< nStates <<"\n";
       fclose(fp);
     }
-    myWorkPart->nonLinStates.setValue(numOfNonLinearStates);
+    myWorkPart->nonLinStates.setValue(nStates);
   }
 
   ListUI <<"===> "<< mySolverName;
@@ -593,23 +619,6 @@ void FapLinkReducer::onActualProcessDeath(int exitValue)
 
   std::string sign = this->getProcessSignature();
   FapSolutionProcessManager::instance()->onSolverProcessDeath(sign,exitValue);
-}
-
-
-/*!
-  Convenience method to output an error or warning message to the Output list.
-  It also pops up the Output list UI to grab the user's attention.
-*/
-
-void FapLinkReducer::WEmessage(int severity, const std::string& theMessage) const
-{
-  if (severity == 1)
-    ListUI <<"===> WARNING: ";
-  else
-    ListUI <<"===> ERROR: ";
-
-  ListUI << myWorkPart->getIdString(true) <<"\n";
-  FFaMsg::list(theMessage,true);
 }
 
 
