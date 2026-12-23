@@ -79,7 +79,7 @@ string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_VISUALS" )
 
 
 ## Files with header and source with same name
-set ( COMPONENT_FILE_LIST  FaDOF Fd2dPictureNode Fd2DPoints
+set ( COMPONENT_FILE_LIST  FaDOF Fd2DPoints
                            FdAnimateModel FdAnimationInfo FdAppearanceKit
                            FdAxialSprDa FdAxisCross FdBackPointer
                            FdBase FdBeam FdCamJoint FdCamJointKit FdCtrlDB
@@ -102,7 +102,7 @@ set ( COMPONENT_FILE_LIST  FaDOF Fd2dPictureNode Fd2DPoints
                            FdUserDefinedElement qtViewers/FdQtViewer
 )
 ## Pure header files, i.e., header files without a corresponding source file
-set ( HEADER_FILE_LIST FdLogoPicture FdMarkerPicture FdAnimatedBase FdConverter FdViewer )
+set ( HEADER_FILE_LIST FdMarkerPicture FdAnimatedBase FdConverter FdViewer )
 ## Pure implementation files, i.e., source files without corresponding header
 set ( SOURCE_FILE_LIST )
 

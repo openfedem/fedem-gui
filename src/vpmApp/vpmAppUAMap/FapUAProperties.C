@@ -61,9 +61,6 @@
 #include "vpmDB/FmCurveSet.H"
 #include "vpmDB/FmElementGroupProxy.H"
 #include "vpmDB/FmGenericDBObject.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmDB/FmExternalCtrlSys.H"
-#endif
 #include "vpmDB/FmFileReference.H"
 #include "vpmDB/FmTire.H"
 #include "vpmDB/FmStrainRosette.H"
@@ -1390,12 +1387,6 @@ void FapUAProperties::getDBValues(FFuaUIValues* values)
       this->addTopologyItem(pv->myTopology,item->getEndElement(),1);
     }
 
-#ifdef FT_HAS_EXTCTRL
-  else if (mySelectedFmItem->isOfType(FmExternalCtrlSys::getClassTypeID()))
-    {
-      pv->showExtCtrlSysData = true;
-    }
-#endif
   else if (mySelectedFmItem->isOfType(FmAnimation::getClassTypeID()))
     {
       pv->showAnimationData = true;
@@ -1974,19 +1965,6 @@ void FapUAProperties::getDBValues(FFuaUIValues* values)
         this->addEngineUsedByTopology(pv->myTopology,engine,1);
       }
     }
-#ifdef FT_HAS_EXTCTRL
-    else if (item->isOfType(FmExternalCtrlSys::getClassTypeID()))
-    {
-      std::vector<FmEngine*> engines;
-      ((FmExternalCtrlSys*)item)->getEngines(engines);
-      this->addTopologyItem(pv->myTopology,NULL,0,"Input Functions:");
-      for (FmEngine* engine : engines)
-        this->addTopologyItem(pv->myTopology,engine,1);
-
-      this->addTopologyItem(pv->myTopology,NULL,0,"Output Sensor:");
-      this->addTopologyItem(pv->myTopology,item->getSimpleSensor(),1);
-    }
-#endif
     else if (!item->isOfType(FmEngine::getClassTypeID()) && item->hasSensors())
     {
       std::vector<FmSensorBase*> sensors;

@@ -54,7 +54,6 @@ extern const char* eraseSimuleRes_xpm[];
 extern const char* eraseSimuleResEvents_xpm[];
 extern const char* eraseStickers_xpm[];
 extern const char* erase_xpm[];
-extern const char* extCtrlSys_xpm[];
 extern const char* flatColor_xpm[];
 extern const char* force_xpm[];
 extern const char* forwardSelect_xpm[];

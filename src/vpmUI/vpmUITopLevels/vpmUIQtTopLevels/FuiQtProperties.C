@@ -29,9 +29,6 @@
 #include "vpmUI/vpmUIComponents/vpmUIQtComponents/FuiQtCurveDefine.H"
 #include "vpmUI/vpmUIComponents/vpmUIQtComponents/FuiQtSNCurveSelector.H"
 #endif
-#ifdef FT_HAS_EXTCTRL
-#include "vpmUI/vpmUIComponents/vpmUIQtComponents/FuiQtExtCtrlSysProperties.H"
-#endif
 #include "FFuLib/FFuQtComponents/FFuQtRadioButton.H"
 #include "vpmUI/vpmUIComponents/vpmUIQtComponents/FuiQtSpringChar.H"
 #include "vpmUI/vpmUIComponents/vpmUIQtComponents/FuiQtSprDaForce.H"
@@ -371,9 +368,6 @@ FuiQtProperties::FuiQtProperties(QWidget* parent, const char* name)
   // Control system properties
 
   myCtrlElementProperties = new FuiQtCtrlElemProperties(NULL);
-#ifdef FT_HAS_EXTCTRL
-  myExtCtrlSysProperties = new FuiQtExtCtrlSysProperties(NULL);
-#endif
 
   // Animation, graph and curve properties
 
@@ -807,9 +801,6 @@ FuiQtProperties::FuiQtProperties(QWidget* parent, const char* name)
 
   layout->addWidget(myFunctionProperties->getQtWidget());
   layout->addWidget(myCtrlElementProperties->getQtWidget());
-#ifdef FT_HAS_EXTCTRL
-  layout->addWidget(myExtCtrlSysProperties->getQtWidget());
-#endif
   layout->addWidget(myAnimationDefine->getQtWidget());
 #ifdef FT_HAS_GRAPHVIEW
   layout->addWidget(myGraphDefine->getQtWidget());

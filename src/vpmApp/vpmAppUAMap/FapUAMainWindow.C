@@ -409,11 +409,6 @@ FFuaUICommands* FapUAMainWindow::getCommands()
   this->mechHeader.add("cmdId_function_GeneralFunction");
   this->mechHeader.add("cmdId_function_DriveFile");
 
-#ifdef FT_HAS_EXTCTRL
-  this->mechHeader.addSeparator();
-  this->mechHeader.add("cmdId_dBCreate_external_ctrl_sys");
-#endif
-
   this->mechHeader.addSeparator();
   this->mechHeader.add("cmdId_dBCreate_file_reference");
 

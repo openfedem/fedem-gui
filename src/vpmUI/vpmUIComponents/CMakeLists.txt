@@ -13,9 +13,6 @@ endif ( USE_FORTRAN )
 if ( USE_FREQDOMAIN )
   string ( APPEND CMAKE_CXX_FLAGS " -DFT_HAS_FREQDOMAIN" )
 endif ( USE_FREQDOMAIN )
-if ( USE_EXT_CTRLSYS )
-  string ( APPEND CMAKE_CXX_FLAGS " -DFT_HAS_EXTCTRL" )
-endif ( USE_EXT_CTRLSYS )
 
 add_subdirectory ( vpmUIQtComponents )
 
@@ -39,10 +36,6 @@ if ( Qwt_LIBRARY )
                                     FuiScaleShiftWidget
                                     FuiGraphDefine FuiSNCurveSelector )
 endif ( Qwt_LIBRARY )
-
-if ( USE_EXT_CTRLSYS )
-  list ( APPEND COMPONENT_FILE_LIST FuiExtCtrlSysProperties )
-endif ( USE_EXT_CTRLSYS )
 
 ## Pure header files, i.e., header files without a corresponding source file
 set ( HEADER_FILE_LIST )

@@ -24,10 +24,8 @@ class FapExportCmds : public FapCmdsBase
 
 public:
   static std::string autoExportCurves(const std::string& exportPath,
-                                      int format = 0,
-                                      bool exportSingleGraph = true);
-  static void autoExportToVTF(const std::string& exportDir, int format = 0,
-			      bool asFirstOrder = true);
+                                      int format = 0, bool singleGraph = true);
+  static void autoExportToVTF(const std::string& exportDir);
   static void exportApps();
 
 private:
@@ -47,13 +45,15 @@ private:
 
   static void exportMultCurves(const std::vector<FmCurveSet*>& curves);
   static void exportMultGraphs(const std::vector<FmCurveSet*>& curves,
-			       const std::vector<FmGraph*>& graphs,
-			       bool exportAsOneGraph = false);
+                               const std::vector<FmGraph*>& graphs,
+                               bool exportAsOneGraph = false);
 
   static void exportCurves(const std::vector<FmCurveSet*>& curves,
-			   const std::string& dirPath, int format, std::string& message);
+                           const std::string& dirPath, int format,
+                           std::string& message);
   static bool exportGraph(const std::vector<FmCurveSet*>& curves,
-			  const std::string& fileName, int format, std::string& message, bool noHeader = false);
+                          const std::string& fileName, int format,
+                          std::string& message, bool noHeader = false);
 
   static void exportGraphStatistics();
   static void getExportStatisticsSensitivity(bool& sensitivity);
@@ -72,8 +72,6 @@ private:
   static void getExportVTFSensitivity(bool& sensitivity);
 
   static void exportCGeo();
-  static void exportDTSApp(FmModelExpOptions* options);
-  static void exportDTSBatchApp(FmModelExpOptions* options);
   static void exportFMUApp(FmModelExpOptions* options);
   static void exportDigitalTwin();
   static void exportPipeWear();

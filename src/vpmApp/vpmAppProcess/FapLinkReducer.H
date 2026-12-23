@@ -32,11 +32,9 @@ protected:
 
   int checkDependency(bool silence) const;
 
-  void WEmessage(int severity, const std::string& theMessage) const;
-
 private:
   FmPart* myWorkPart;
-  mutable unsigned long myWantedCS;
+  mutable unsigned long int myWantedCS;
   mutable std::string myProcessSignature;
 
   bool amICheckingRecovery;

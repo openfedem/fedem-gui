@@ -33,12 +33,6 @@ bool FapLicenseManager::checkCtrlLicense(bool checkOut, int /*creating*/)
 }
 
 
-bool FapLicenseManager::checkExtCtrlLicense(bool checkOut)
-{
-  return FapLicenseManager::checkLicense("FA-CTI",checkOut);
-}
-
-
 bool FapLicenseManager::hasTireLicense(int /*msgType*/)
 {
   if (FapLicenseManager::checkTireLicense(true)) return true;

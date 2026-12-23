@@ -29,9 +29,6 @@
 #include "vpmDB/FmBearingFriction.H"
 #include "vpmDB/FmPrismaticFriction.H"
 #include "vpmDB/FmCamFriction.H"
-#ifdef FT_HAS_EXTCTRL
-#include "vpmDB/FmExternalCtrlSys.H"
-#endif
 #include "vpmDB/FmGenericDBObject.H"
 #include "vpmDB/FmFileReference.H"
 #include "vpmDB/FmVesselMotion.H"
@@ -136,15 +133,6 @@ void FapDBCreateCmds::init()
   cmdItem->setToolTip("Create a Response Amplitude Operator");
   cmdItem->setActivatedCB(FFaDynCB0S(FapDBCreateCmds::createVesselMotionObject));
   cmdItem->setGetSensitivityCB(FFaDynCB1S(FapCmdsBase::isModelEditable,bool&));
-
-#ifdef FT_HAS_EXTCTRL
-  cmdItem = new FFuaCmdItem("cmdId_dBCreate_external_ctrl_sys");
-  cmdItem->setSmallIcon(extCtrlSys_xpm);
-  cmdItem->setText("External Control System");
-  cmdItem->setToolTip("Create an External Control System");
-  cmdItem->setActivatedCB(FFaDynCB0S(FapDBCreateCmds::createExternalCtrlSys));
-  cmdItem->setGetSensitivityCB(FFaDynCB1S(FapCmdsBase::isModelEditable,bool&));
-#endif
 
   cmdItem = new FFuaCmdItem("cmdId_dBCreate_GenericDBObject");
   cmdItem->setSmallIcon(generic_xpm);
@@ -586,22 +574,6 @@ void FapDBCreateCmds::createVesselMotionObject()
   FapEventManager::permTotalSelect(obj);
 }
 //----------------------------------------------------------------------------
-
-#ifdef FT_HAS_EXTCTRL
-void FapDBCreateCmds::createExternalCtrlSys()
-{
-  if (!FapLicenseManager::hasExtCtrlLicense()) return;
-
-  FpPM::vpmSetUndoPoint("External control system");
-
-  FmExternalCtrlSys* obj = new FmExternalCtrlSys();
-  obj->setParentAssembly(getSelectedAssembly());
-  obj->connect();
-
-  FapEventManager::permTotalSelect(obj);
-}
-//----------------------------------------------------------------------------
-#endif
 
 void FapDBCreateCmds::createGenericDBObject()
 {

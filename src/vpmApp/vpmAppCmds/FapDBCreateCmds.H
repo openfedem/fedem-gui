@@ -31,9 +31,6 @@ private:
 
   static void createFileReferenceObject();
   static void createVesselMotionObject();
-#ifdef FT_HAS_EXTCTRL
-  static void createExternalCtrlSys();
-#endif
   static void createGenericDBObject();
   static void createGenericPart();
   static void createBeams();
