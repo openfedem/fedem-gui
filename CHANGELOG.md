@@ -8,18 +8,29 @@
 
 # Open FEDEM Changelog
 
+### :bug: Fixed
+
+- Issue https://github.com/openfedem/fedem-gui/issues/175:
+  The Ignore check-sum test toggle does not work as it should.
+- Issue https://github.com/openfedem/fedem-gui/issues/174:
+  No triad on the last RBE2/3 spider when importing an FE part.
+- Issue https://github.com/openfedem/fedem-mdb/issues/66:
+  Reduction results for multiple parts sharing a common FE model is overwritten.
+- Issue https://github.com/openfedem/fedem-foundation/issues/64:
+  Wrong checksum for real numbers very close to (but slightly less than) 1.0.
+
 ## [fedem-8.2.2] (2026-12-15)
 
 ### :rocket: Added
 
-- Issue https://github.com/openfedem/fedem-mdb/issues/169:
+- Issue https://github.com/openfedem/fedem-gui/issues/169:
   The solver binaries can now be embedded into the exported FMU.
 - When creating a new mechanism object (Triad, Joint, Spring, etc.),
   it is now automatically selected in the GUI.
 
 ### :bug: Fixed
 
-- Issue https://github.com/openfedem/fedem-issues/issues/171:
+- Issue https://github.com/openfedem/fedem-gui/issues/171:
   When creating a new Function or Friction, it is not automatically selected.
 
 ## [fedem-8.2.1] (2026-11-06)
