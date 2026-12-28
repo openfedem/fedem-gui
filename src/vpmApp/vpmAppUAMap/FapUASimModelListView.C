@@ -374,12 +374,12 @@ FFuaUICommands* FapUASimModelListView::getCommands()
       this->convertHeader.add("cmdId_function_ConvertRoadFunction");
   }
 
+  cmds->add(NULL);
   if (FapEventManager::isObjectOfTypeSelected(FmSubAssembly::getClassTypeID()))
     cmds->add("cmdId_file_loadLink");
 
   if (FapEventManager::isObjectOfTypeSelected(FmLink::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmElementGroupProxy::getClassTypeID())) {
-    cmds->add(NULL);
     cmds->add("cmdId_LinkSelection_hide");
     cmds->add("cmdId_LinkSelection_show");
   }
@@ -398,6 +398,9 @@ FFuaUICommands* FapUASimModelListView::getCommands()
     cmds->add("cmdId_edit_splitBeam");
   if (FapEventManager::isObjectOfTypeSelected(FmCamJoint::getClassTypeID()))
     cmds->add("cmdId_edit_orientCam");
+  if (FapEventManager::isObjectOfTypeSelected(FmTriad::getClassTypeID()))
+    cmds->add("cmdId_edit_toggleConnector");
+
   if (FapEventManager::isObjectOfTypeSelected(FmPart::getClassTypeID()) ||
       FapEventManager::isObjectOfTypeSelected(FmElementGroupProxy::getClassTypeID())) {
 
