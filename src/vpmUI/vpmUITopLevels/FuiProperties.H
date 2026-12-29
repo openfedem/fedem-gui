@@ -162,7 +162,7 @@ protected:
   int                   mySelectedTabIndex;
 
   FuiLinkModelSheet*         myLinkModelSheet;
-  FuiLinkOriginSheet*        myLinkOriginSheet;
+  FuiPositionData*           myLinkOriginSheet;
   FuiLinkNodeSheet*          myLinkFEnodeSheet;
   FuiLinkRedOptSheet*        myLinkRedOptSheet;
   FuiLinkLoadSheet*          myLinkLoadSheet;
@@ -660,6 +660,7 @@ public:
   bool showRotFormulation = false;
   int  mySelectedRotFormulation = 0;
   int  mySelectedRotSequence = 0;
+  const char* myRotFormExplanation = NULL;
   std::vector<std::string> myRotFormulationTypes;
   std::vector<std::string> myRotSequenceTypes;
 
