@@ -216,6 +216,12 @@ void FuiLinkNodeSheet::initWidgets()
 }
 
 
+void FuiLinkNodeSheet::setViewedObj(FmModelMemberBase* obj)
+{
+  myViewedObj = dynamic_cast<FmIsPositionedBase*>(obj);
+}
+
+
 void FuiLinkNodeSheet::setValues(const FuiLinkValues& values)
 {
   if (values.feNode > 0) {
