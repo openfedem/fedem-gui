@@ -19,6 +19,8 @@ if ( USE_PROFILER )
   string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_PROFILER" )
 endif ( USE_PROFILER )
 
+string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_CONNECTORS" )
+
 
 ## Files with header and source with same name
 set ( COMPONENT_FILE_LIST FpBatchProcess FpModelRDBHandler

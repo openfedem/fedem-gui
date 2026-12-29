@@ -75,7 +75,7 @@ if ( USE_MEMPOOL )
   string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_MEMPOOL" )
 endif ( USE_MEMPOOL )
 
-string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_VISUALS" )
+string ( APPEND CMAKE_CXX_FLAGS " -DFT_USE_CONNECTORS -DFT_USE_VISUALS" )
 
 
 ## Files with header and source with same name
