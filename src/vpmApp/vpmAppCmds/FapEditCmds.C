@@ -121,6 +121,12 @@ void FapEditCmds::init()
   cmdItem->setText("Select All");
   cmdItem->setToolTip("Select all objects");
   cmdItem->setActivatedCB(FFaDynCB0S(FapEditCmds::selectTempSelectionAll));
+
+  cmdItem = new FFuaCmdItem("cmdId_edit_toggleConnector");
+  cmdItem->setText("Switch connector type");
+  cmdItem->setToolTip("Toggle connector type between flexible and rigid");
+  cmdItem->setActivatedCB(FFaDynCB0S(FapEditCmds::toggleConnectors));
+  cmdItem->setGetSensitivityCB(FFaDynCB1S(FapEditCmds::getToggleConnectorsSensitivity,bool&));
 }
 //----------------------------------------------------------------------------
 
@@ -541,4 +547,30 @@ void FapEditCmds::selectTempSelectionAll()
   // Assign to selection if we found something
   if (!itemsToSel.empty())
     FapEventManager::permTotalSelect(itemsToSel);
+}
+//----------------------------------------------------------------------------
+
+void FapEditCmds::toggleConnectors()
+{
+  std::vector<FmModelMemberBase*> selection;
+  FapCmdsBase::getCurrentSelection(selection);
+  for (FmModelMemberBase* obj : selection)
+    if (FmTriad* triad = dynamic_cast<FmTriad*>(obj); triad)
+      triad->toggleConnector();
+}
+//----------------------------------------------------------------------------
+
+void FapEditCmds::getToggleConnectorsSensitivity(bool& isSensitive)
+{
+  FapCmdsBase::isModelEditable(isSensitive);
+  if (!isSensitive) return;
+
+  std::vector<FmModelMemberBase*> selection;
+  if (!FapCmdsBase::getCurrentSelection(selection))
+    isSensitive = false;
+  else for (FmModelMemberBase* obj : selection)
+    if (FmTriad* triad = dynamic_cast<FmTriad*>(obj); triad)
+      if (triad->hasConnector()) return;
+
+  isSensitive = false;
 }

@@ -25,7 +25,6 @@ class FuiSNCurveSelector {};
 #include "vpmUI/vpmUIComponents/Fui3DPoint.H"
 #include "vpmUI/Icons/FuiIconPixmaps.H"
 #include "vpmDB/FmFileReference.H"
-#include "vpmDB/FmJointBase.H"
 #include "vpmDB/FmAssemblyBase.H"
 
 #include "FFuLib/FFuLabel.H"
@@ -1540,7 +1539,7 @@ void FuiProperties::setUIValues(const FFuaUIValues* values)
     this->onLinkTabSelected(0);
     myLinkModelSheet->setValues(pv->myLinkValues);
     myLinkOriginSheet->setEditedObjs(pv->objsToPosition);
-    myLinkFEnodeSheet->setViewedObj(dynamic_cast<FmIsPositionedBase*>(pv->objsToPosition.front()));
+    myLinkFEnodeSheet->setViewedObj(pv->objsToPosition.front());
     myLinkFEnodeSheet->setValues(pv->myLinkValues);
     myLinkRedOptSheet->setValues(pv->myLinkValues);
     myLinkLoadSheet->setValues(pv->myLinkValues);
@@ -1795,11 +1794,8 @@ void FuiProperties::setUIValues(const FFuaUIValues* values)
   {
     myJointAdvancedTab->myRotFormulationMenu->selectOption(pv->mySelectedRotFormulation);
     myJointAdvancedTab->myRotSequenceMenu->selectOption(pv->mySelectedRotSequence);
-    if (pv->mySelectedRotFormulation == FmJointBase::ROT_AXIS)
-      myJointAdvancedTab->myRotSequenceMenu->setSensitivity(false);
-    else
-      myJointAdvancedTab->myRotSequenceMenu->setSensitivity(IAmSensitive);
-    myJointAdvancedTab->setRotExplain(FmJointBase::getRotExplain(pv->mySelectedRotFormulation,pv->mySelectedRotSequence));
+    myJointAdvancedTab->myRotSequenceMenu->setSensitivity(IAmSensitive && pv->mySelectedRotFormulation < 2);
+    myJointAdvancedTab->setRotExplain(pv->myRotFormExplanation);
   }
 
   // Spring Coupling

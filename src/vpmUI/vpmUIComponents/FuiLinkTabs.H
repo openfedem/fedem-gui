@@ -188,20 +188,12 @@ private:
 };
 
 
-/*!
-  The Link Origin Sheet consists only of the FuiPositionData widget.
-  Therefore, defining an alias directly to this class name
-  instead of a separate widget class with a single member.
-*/
-using FuiLinkOriginSheet = FuiPositionData;
-
-
 class FuiLinkNodeSheet : virtual public FFuComponentBase
 {
 public:
   FuiLinkNodeSheet() { myViewedObj = NULL; }
 
-  void setViewedObj(FmIsPositionedBase* obj) { myViewedObj = obj; }
+  void setViewedObj(FmModelMemberBase* obj);
   void setValues(const FuiLinkValues& values);
 
 protected:

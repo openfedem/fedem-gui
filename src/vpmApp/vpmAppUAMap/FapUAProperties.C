@@ -701,16 +701,13 @@ void FapUAProperties::getDBValues(FFuaUIValues* values)
 	  pv->showJointData = 2;
 	  pv->showRotFormulation = true;
 	  pv->showSpringCpl = true;
-	  const Strings& rotFormulationTypes = FmJointBase::getRotFormulationUINames();
-	  pv->myRotFormulationTypes = rotFormulationTypes;
+	  pv->myRotFormulationTypes = FmJointBase::getRotFormulationUINames();
+	  pv->myRotSequenceTypes = FmJointBase::getRotSequenceUINames();
 	  pv->mySelectedRotFormulation = item->rotFormulation.getValue();
-
-	  const Strings& rotSequenceTypes = FmJointBase::getRotSequenceUINames();
-	  pv->myRotSequenceTypes = rotSequenceTypes;
 	  pv->mySelectedRotSequence = item->rotSequence.getValue();
-
-	  const Strings& springCplTypes = FmJointBase::getSpringCplUINames();
-	  pv->mySpringCplTypes = springCplTypes;
+	  pv->myRotFormExplanation = FmJointBase::getRotExplain(pv->mySelectedRotFormulation,
+								pv->mySelectedRotSequence);
+	  pv->mySpringCplTypes = FmJointBase::getSpringCplUINames();
 	  pv->mySelectedRotSpringCpl = item->rotSpringCpl.getValue();
 	  pv->mySelectedTranSpringCpl = item->tranSpringCpl.getValue();
 	}
@@ -719,16 +716,13 @@ void FapUAProperties::getDBValues(FFuaUIValues* values)
 	  pv->showJointData = 2;
 	  pv->showRotFormulation = true;
 	  pv->showSpringCpl = 2;
-	  const Strings& rotFormulationTypes = FmJointBase::getRotFormulationUINames();
-	  pv->myRotFormulationTypes = rotFormulationTypes;
+	  pv->myRotFormulationTypes = FmJointBase::getRotFormulationUINames();
+	  pv->myRotSequenceTypes = FmJointBase::getRotSequenceUINames();
 	  pv->mySelectedRotFormulation = item->rotFormulation.getValue();
-
-	  const Strings& rotSequenceTypes = FmJointBase::getRotSequenceUINames();
-	  pv->myRotSequenceTypes = rotSequenceTypes;
 	  pv->mySelectedRotSequence = item->rotSequence.getValue();
-
-	  const Strings& springCplTypes = FmJointBase::getSpringCplUINames();
-	  pv->mySpringCplTypes = springCplTypes;
+	  pv->myRotFormExplanation = FmJointBase::getRotExplain(pv->mySelectedRotFormulation,
+								pv->mySelectedRotSequence);
+	  pv->mySpringCplTypes = FmJointBase::getSpringCplUINames();
 	  pv->mySelectedRotSpringCpl = item->rotSpringCpl.getValue();
 	  pv->mySelectedTranSpringCpl = item->tranSpringCpl.getValue();
 	}

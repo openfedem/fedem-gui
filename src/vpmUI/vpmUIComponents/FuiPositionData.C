@@ -22,6 +22,7 @@
 #include "FFuLib/FFuOptionMenu.H"
 #include "FFuLib/FFuToggleButton.H"
 
+#define FT_USE_CONNECTORS // because of unfortunate dependency on FmTriad.H
 #include "vpmDB/FmDB.H"
 #include "vpmDB/FmPart.H"
 #include "vpmDB/FmSMJointBase.H"

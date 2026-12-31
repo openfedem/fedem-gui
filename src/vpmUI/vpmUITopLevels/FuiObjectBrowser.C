@@ -9,11 +9,7 @@
 #include "vpmUI/Fui.H"
 
 #include "vpmDB/FmDB.H"
-#include "vpmDB/FmTriad.H"
-#include "vpmDB/FmBeam.H"
-#include "vpmDB/FmPart.H"
-#include "vpmDB/FmResultBase.H"
-#include "vpmDB/FmSubAssembly.H"
+#include "vpmDB/FmSimulationModelBase.H"
 
 #include "FFaLib/FFaString/FFaStringExt.H"
 #include "FFuLib/FFuIOField.H"
@@ -86,6 +82,8 @@ void FuiObjectBrowser::onSearchButtonClicked()
 
   // Get search field
   std::string pszSearch = searchField->getValue();
+  if (FFaUpperCaseString(pszSearch) == "(ALL)")
+    pszSearch.clear();
 
   // Groups
   FFuListViewItem* gTriads = NULL;
@@ -93,52 +91,40 @@ void FuiObjectBrowser::onSearchButtonClicked()
   FFuListViewItem* gParts = NULL;
   FFuListViewItem* gResults = NULL;
   FFuListViewItem* gSubass = NULL;
-  if (pszSearch.empty() || FFaUpperCaseString(pszSearch) == "(ALL)") {
-    pszSearch.clear();
-    if (FmDB::hasObjectsOfType(FmTriad::getClassTypeID()))
-      gTriads  = searchView->createListItem("Triads");
-    if (FmDB::hasObjectsOfType(FmPart::getClassTypeID()))
-      gParts   = searchView->createListItem("Parts");
-    if (FmDB::hasObjectsOfType(FmBeam::getClassTypeID()))
-      gBeams   = searchView->createListItem("Beams");
-    if (FmDB::hasObjectsOfType(FmResultBase::getClassTypeID()))
-      gResults = searchView->createListItem("Results");
-    if (FmDB::hasObjectsOfType(FmSubAssembly::getClassTypeID()))
-      gSubass  = searchView->createListItem("High-level");
-  }
+
+  // Lambda function creating the parent item for a group
+  auto getParent = [&lv=searchView](FFuListViewItem*& parent, const char* name)
+  {
+    if (!parent)
+      parent = lv->createListItem(name);
+    return parent;
+  };
 
   // Get all
   std::vector<FmModelMemberBase*> items;
   std::vector<FmModelMemberBase*>::reverse_iterator it;
   FmDB::getAllOfType(items,FmModelMemberBase::getClassTypeID());
   for (it = items.rbegin(); it != items.rend(); ++it)
-  {
-    // Search
-    if (!pszSearch.empty())
-      if ((*it)->getUserDescription().find(pszSearch) == std::string::npos)
-        continue; // doesn't match
-
-    // Create list view item
-    FFuListViewItem* parentItem = NULL;
-    if ((*it)->isOfType(FmTriad::getClassTypeID()))
-      parentItem = gTriads;
-    else if ((*it)->isOfType(FmBeam::getClassTypeID()))
-      parentItem = gBeams;
-    else if ((*it)->isOfType(FmPart::getClassTypeID()))
-      parentItem = gParts;
-    else if ((*it)->isOfType(FmLink::getClassTypeID()))
+    if (pszSearch.empty())
     {
-      if (!gParts && pszSearch.empty())
-        gParts = searchView->createListItem("Parts");
-      parentItem = gParts;
+      // Get parent item when listing all
+      FFuListViewItem* parentItem = NULL;
+      if (FmDB::isTriad(*it))
+        parentItem = getParent(gTriads,"Triads");
+      else if (FmDB::isBeam(*it))
+        parentItem = getParent(gBeams,"Beams");
+      else if (FmDB::isLink(*it))
+        parentItem = getParent(gParts,"Parts");
+      else if (FmDB::isResult(*it))
+        parentItem = getParent(gResults,"Results");
+      else if (FmDB::isAssembly(*it))
+        parentItem = getParent(gSubass,"High-level");
+      this->addListViewItem(*it,parentItem);
     }
-    else if ((*it)->isOfType(FmResultBase::getClassTypeID()))
-      parentItem = gResults;
-    else if ((*it)->isOfType(FmSubAssembly::getClassTypeID()))
-      parentItem = gSubass;
 
-    this->addListViewItem(*it,parentItem);
-  }
+    // Search
+    else if ((*it)->getUserDescription().find(pszSearch) != std::string::npos)
+      this->addListViewItem(*it);
 
   lastSorted = -1;
   sortOrder = false;

@@ -44,6 +44,9 @@ private:
   static void reorientCam();
   static void getReorientCamSensitivity(bool& isSensitive);
 
+  static void toggleConnectors();
+  static void getToggleConnectorsSensitivity(bool& isSensitive);
+
   static bool checkUsedByCurves(FFaViewItem* obj);
   static bool isEraseAble(FFaViewItem* obj);
 
