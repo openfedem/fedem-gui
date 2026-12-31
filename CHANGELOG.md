@@ -8,6 +8,12 @@
 
 # Open FEDEM Changelog
 
+### :rocket: Added
+
+- Command for switching between flexible and rigid surface connectors for triads.
+  Mostly as a model debugging tool, as using rigid connectors usually
+  will make the model more stable.
+
 ### :bug: Fixed
 
 - Issue https://github.com/openfedem/fedem-gui/issues/175:
