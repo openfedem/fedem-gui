@@ -13,8 +13,8 @@
 
 
 /*!
-  A text field class, whith extended checking of user input.
-  Different value checking modes prevents the user to write illegal letters.
+  \brief A text field class, with extended checking of user input.
+  \details Different value checking modes prevents entering illegal letters.
 
   \author Jacob Storen
   \date Dec 14 1998
@@ -24,7 +24,6 @@ class FFuIOField : virtual public FFuComponentBase
 {
 public:
   FFuIOField();
-  virtual ~FFuIOField() {}
 
   // Input control modes
 
@@ -45,14 +44,15 @@ public:
 
   // Set double display mode and precision and the look of a zero value
 
-  void setDoubleDisplayMode     (int mode     ) { myDoubleDisplayMode      = mode;      }
-  void setDoubleDisplayPrecision(int precision) { myDoubleDisplayPrecision = precision; }
-  void setZeroDisplayPrecision  (int precision) { myZeroDisplayPrecision   = precision; }
+  void setDoubleDisplayMode     (int mode) { myDoubleDisplayMode      = mode; }
+  void setDoubleDisplayPrecision(int prec) { myDoubleDisplayPrecision = prec; }
+  void setZeroDisplayPrecision  (int prec) { myZeroDisplayPrecision   = prec; }
 
-  void setDoubleDisplayMode(int mode, int precision, int zeroPrecision) {
-    this->setDoubleDisplayMode(mode);
-    this->setDoubleDisplayPrecision(precision);
-    this->setZeroDisplayPrecision(zeroPrecision);
+  void setDoubleDisplayMode(int mode, int doublePrecision, int zeroPrecision)
+  {
+    myDoubleDisplayMode      = mode;
+    myDoubleDisplayPrecision = doublePrecision;
+    myZeroDisplayPrecision   = zeroPrecision;
   }
 
   /////////////////////////////////////////////////////
@@ -65,18 +65,12 @@ public:
   virtual void highlight  () = 0;
   virtual void unHighlight() = 0;
 
-  // Set and get char value :
+  // Set and get string value :
 
   void setValue(const std::string& value);
   virtual void setValue(const char* value) = 0;
   virtual std::string getValue() const = 0;
 
-  // Recommended field sizes (TODO should be font dependent)
-
-  virtual int getRecommendedDoubleFieldWidth() const { return 150; }
-  virtual int getRecommendedIntegerFieldWidth() const { return 50; }
-
-  //
   //////////////////////////////////////////////////////
 
   // Set Dynamic CB to be called when the user has accepted what he wrote :
@@ -108,28 +102,10 @@ protected:
 
   // These must be called by UILib dependent subclass on appropriate times :
 
-  void rtPressed() { this->callAcceptedCBs(); }
+  void rtPressed();
   void tChanged(const std::string& s);
   void keybFocusOut(bool isReal); // "real" focus out means switching to
   void keybFocusIn();             // another widget, not to nothing
-
-private:
-
-  // Method to call the Acceptance callbacks :
-
-  void callAcceptedCBs();
-
-  // Internal methods for value checking and modifing the look of a double :
-
-  static int checkValue(const std::string& str, int type, int check);
-
-  static void removeWhiteSpace(const std::string& instr, char* outstr, size_t n);
-
-  // Field value checking interface
-
-  enum {INTEGER,FLOAT,DOUBLE};
-  enum {CH_TEMP,CH_FINAL};
-  enum {STR_OK,STR_EMPTY,STR_GARBAGE,STR_LARGE,STR_SMALL};
 
 protected:
 
