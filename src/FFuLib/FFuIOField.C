@@ -16,6 +16,126 @@
 #include <cmath>
 
 
+namespace
+{
+  // Field value checking interface
+
+  enum { INTEGER, FLOAT, DOUBLE};
+  enum { CH_TEMP, CH_FINAL };
+  enum { STR_OK, STR_EMPTY, STR_GARBAGE, STR_LARGE, STR_SMALL };
+
+  // Internal methods for value checking and modifing the look of a double
+
+  char* removeWhiteSpace(const std::string& instr)
+  {
+    const size_t nin = instr.size();
+    constexpr size_t nout = BUFSIZ;
+    static char outstr[nout];
+
+    size_t i, j;
+    for (i = j = 0; i < nin && j < nout; i++)
+      if (!isspace(instr[i]))
+        outstr[j++] = instr[i];
+
+    outstr[j < nout ? j : nout-1] = '\0';
+    return outstr;
+  }
+
+  int checkValue(const std::string& str, int type, int check)
+  {
+    // This algorithm was provided by NSS
+
+    const char* cstr = removeWhiteSpace(str); // To account for digit grouping
+
+    // Check if we got a sign
+    const size_t nchar = strlen(cstr);
+    size_t i = (nchar > 0 && (cstr[0] == '-' || cstr[0] == '+')) ? 1 : 0;
+    if (nchar == i) // Is this empty ?
+      return check == CH_TEMP ? STR_OK : STR_EMPTY;
+
+    size_t j;
+    bool point = true;
+    int  isign = 1, exp = 0;
+
+    switch (type) {
+    case FLOAT:
+    case DOUBLE:
+      // Now we want to start on the digits,
+      // but it might be a decimal-point there
+      point = false;
+      for (j = i; j < nchar; j++) // Go through the rest of cstr
+        if (cstr[j] == '.')
+        {
+          if (point) return STR_GARBAGE; // If we get two points then error
+          point = true; // We found the first decimal point
+        }
+        else if (!isdigit(cstr[j])) // Non-digit character (except '.'),
+          break; // stop parsing (it might still be an 'e')
+
+      // If the string stopped after sign, and this is a final check:
+      if (j == i && check == CH_FINAL)
+        return STR_GARBAGE;
+
+      // If we stopped parsing just after the '.':
+      if (j == i+1 && point)
+        return check == CH_FINAL || j < nchar ? STR_GARBAGE : STR_OK;
+
+      i = j; // Make i point to the start of the exponent value
+      if (tolower(cstr[i]) == 'e')
+      {
+        if (cstr[++i] == '-')
+          i++, isign = -1;
+        else if (cstr[i] == '+')
+          i++, isign = 1;
+
+        for (j = i; j < nchar; j++) // integer (at least one digit)
+          if (!isdigit(cstr[j]))
+            return STR_GARBAGE;
+
+        if (j > i && i < nchar)
+          exp = isign*atol(cstr+i); // Translate the exponent number to int
+        else if (check == CH_FINAL)
+          return STR_GARBAGE; // Nothing after sign
+      }
+      else if (i < nchar) // If we are not on the end,
+        return STR_GARBAGE; // there was garbage chars on the end
+
+      // Check size
+      if (double dec = atof(cstr); dec > 0.0)
+        exp += static_cast<int>(log10(dec)); // Adjust exponent;
+
+      if (type == FLOAT)
+      {
+        if (exp > FLT_MAX_10_EXP)
+          return STR_LARGE;
+        else if (exp < FLT_MIN_10_EXP)
+          return STR_SMALL;
+      }
+      else
+      {
+        if (exp > DBL_MAX_10_EXP)
+          return STR_LARGE;
+        else if ( exp < DBL_MIN_10_EXP)
+          return STR_SMALL;
+      }
+      break;
+
+    case INTEGER:
+      // Now only digits can be entered
+      for (j = i; j < nchar; j++)
+        if (!isdigit(cstr[j]))
+          return STR_GARBAGE;
+      break;
+
+    default:
+      return STR_GARBAGE;
+    }
+
+    return STR_OK;
+  }
+} // end anonymous namespace
+
+
 FFuIOField::FFuIOField()
 {
   this->myLastValidDouble = 0.0;
@@ -97,8 +217,7 @@ int FFuIOField::getInt() const
 
 double FFuIOField::getDoubleFromText() const
 {
-  char str[BUFSIZ];
-  removeWhiteSpace(this->getValue(),str,BUFSIZ);
+  const char* str = removeWhiteSpace(this->getValue());
   if ((strcmp(str,"") == 0) ||
       (strcmp(str,"0") == 0) ||
       (strcmp(str,"-0") == 0))
@@ -109,23 +228,11 @@ double FFuIOField::getDoubleFromText() const
 
 int FFuIOField::getIntFromText() const
 {
-  char str[BUFSIZ];
-  removeWhiteSpace(this->getValue(),str,BUFSIZ);
+  const char* str = removeWhiteSpace(this->getValue());
   if (strcmp(str,"") == 0)
     return 0;
 
   return atoi(str);
-}
-
-
-void FFuIOField::removeWhiteSpace(const std::string& instr, char* outstr, size_t nout)
-{
-  size_t i, j, nin = instr.size();
-  for (i = j = 0; i < nin && j < nout; i++)
-    if (!isspace(instr[i]))
-      outstr[j++] = instr[i];
-
-  outstr[j < nout ? j : nout-1] = '\0';
 }
 
 
@@ -208,7 +315,7 @@ void FFuIOField::keybFocusOut(bool isReal)
       this->IAmGettingRealFocusIn = isReal;
       if (isReal) break;
     case FOCUSOUT:
-      this->callAcceptedCBs();
+      this->rtPressed();
     }
 }
 
@@ -228,7 +335,7 @@ void FFuIOField::keybFocusIn()
 }
 
 
-void FFuIOField::callAcceptedCBs()
+void FFuIOField::rtPressed()
 {
   if (this->isDouble())
     {
@@ -257,120 +364,4 @@ void FFuIOField::callAcceptedCBs()
   this->myStringAcceptedCB.invoke(myText);
 
   this->IAmChanged = false;
-}
-
-
-int FFuIOField::checkValue(const std::string& str, int type, int check)
-{
-  // This algorithm was provided by NSS
-
-  double dec;
-  size_t i, j;
-  int exp = 0;
-  int isign = 1;
-  bool point = true;
-
-  char string[BUFSIZ];
-  removeWhiteSpace(str,string,BUFSIZ); // To account for digit grouping.
-  size_t nchar = strlen(string);
-
-  // Check if we got a sign
-  if (nchar > 0 && (string[0] == '-' || string[0] == '+'))
-    i = 1;
-  else
-    i = 0;
-
-  if (nchar == i) // Is this empty ?
-    return check == CH_TEMP ? STR_OK : STR_EMPTY;
-
-  switch (type) {
-  case FLOAT:
-  case DOUBLE:
-    // Now we want to start on the digits,
-    // but it might be a decimal-point there
-    point = false;
-    for (j = i; j < nchar; j++) // Go through rest of string
-      if (string[j] == '.')
-      {
-        if (point)
-          return STR_GARBAGE; // If we get two points then return Error
-        else
-          point = true; // We found the first point
-      }
-      else if (!isdigit(string[j]))
-        break; // Non-digit character (exept '.'), stop parsing (it might be an e)
-
-    // If the string stopped after sign, and this is a final check:
-    if (j == i && check == CH_FINAL)
-      return STR_GARBAGE;
-
-    // If we stopped parsing just after point:
-    if (j == i+1 && point)
-    {
-      if (check == CH_FINAL)
-        return STR_GARBAGE;
-      else if (j == nchar)
-        return STR_OK;
-      else
-        return STR_GARBAGE; // a non digit char was after the '.'
-    }
-
-    dec = atof(string); // dec is number without the exponent
-
-    i = j; // Make i point to the start of the exponent value
-    if (tolower(string[i]) == 'e')
-    {
-      if (string[++i] == '-')
-        i++, isign = -1;
-      else if (string[i] == '+')
-        i++, isign = 1;
-
-      for (j = i; j < nchar; j++) // integer (at least one digit)
-	if (!isdigit(string[j]))
-          return STR_GARBAGE;
-
-      if (j > i && i < nchar)
-	exp = isign*atol(string+i); // Translate the exponent number to int
-      else if (check == CH_FINAL)
-	return STR_GARBAGE; // Nothing after sign
-    }
-    else if (i < nchar) // If we are not on the end, there was garbage chars on the end
-      return STR_GARBAGE;
-
-    // Check size
-    if (dec > 0.0)
-    {
-      int dp = (int)log10(dec); // Adjust exponent
-      exp += dp;
-      dec /= pow(10.0,(double)dp);
-    }
-
-    if (type == FLOAT)
-    {
-      if (exp > FLT_MAX_10_EXP)
-        return STR_LARGE;
-      else if (exp < FLT_MIN_10_EXP)
-        return STR_SMALL;
-    }
-    else
-    {
-      if (exp > DBL_MAX_10_EXP)
-        return STR_LARGE;
-      else if ( exp < DBL_MIN_10_EXP)
-        return STR_SMALL;
-    }
-    break;
-
-  case INTEGER:
-    // Now only digits can be entered
-    for (j = i; j < nchar; j++)
-      if (!isdigit(string[j]))
-        return STR_GARBAGE;
-    break;
-
-  default:
-    return STR_GARBAGE;
-  }
-
-  return STR_OK;
 }

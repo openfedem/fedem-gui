@@ -483,7 +483,21 @@ void FuiPositionData::FieldChangedCB::onFieldAccepted(double value)
     printLoc(loc,obj,"onFieldAccepted",owner->IAmEditingLinkCG);
 #endif
 
-    if (loc[i][j] == value)
+    bool unChanged = loc[i][j] == value;
+
+    // Also check if any of the other fields have changed
+    int ii, jj, kk = 0;
+    for (ii = 0; ii < 3; ii++)
+      for (jj = 0; jj < 3; jj++, kk++)
+        if (ii != i || jj != j)
+          if (owner->myFields[kk]->isEdited())
+            if (double v = owner->myFields[kk]->getDouble(); loc[ii][jj] != v)
+            {
+              unChanged = false;
+              loc[ii][jj] = v;
+            }
+
+    if (unChanged)
       continue; // not changed
 
     loc[i][j] = value;
